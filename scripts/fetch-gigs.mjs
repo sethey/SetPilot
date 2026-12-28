@@ -5,16 +5,34 @@ import crypto from 'node:crypto';
 const OUTPUT_FILE = path.resolve(process.cwd(), 'gigs.json');
 const MAX_STORED_GIGS = 250;
 
-// Clean California film & video queries (no boolean OR operators so JSearch returns full results)
+// Focused California videographer & film crew queries
 const JSEARCH_QUERIES = [
-  'videographer Los Angeles California',
-  'camera operator California',
-  'video editor California',
-  'drone pilot videographer California',
-  'production assistant film Los Angeles',
+  'videographer California',
+  'freelance videographer Los Angeles',
   'videographer San Francisco Bay Area',
-  'videographer San Diego California'
+  'videographer San Diego California',
+  'camera operator film California',
+  'director of photography California',
+  'video editor California',
+  'drone videographer California'
 ];
+
+// Positive title keywords that confirm a genuine videography / film crew role
+const VIDEO_TITLE_ALLOW = /\b(videograph\w*|cinematograph\w*|director of photography|dp|camera op\w*|camera operator|camera assistant|1st ac|2nd ac|dit|video editor|film editor|video producer|video production|filmmaker|drone|aerial|part 107|gaffer|grip|sound mixer|boom operator|production assistant|colorist|content creator|video shooter|multimedia producer|broadcast|studio technician|livestream|av technician)\b/i;
+
+// Negative title keywords that block software, sales, and non-production roles
+const VIDEO_TITLE_BLOCK = /\b(software|developer|frontend|backend|full[\s-]?stack|devops|data scientist|machine learning|ai engineer|cloud|cybersecurity|firmware|qa engineer|account executive|sales|recruiter|human resources|nurse|therapist|counselor|attorney|paralegal|accountant|bookkeeper|customer support|help desk|warehouse|driver|cashier|barista|real estate agent)\b/i;
+
+function isVideographyOrFilmGig(title = '', desc = '') {
+  const t = String(title || '');
+  if (!t || VIDEO_TITLE_BLOCK.test(t)) return false;
+  if (VIDEO_TITLE_ALLOW.test(t)) return true;
+  // Allow "video" in title only if description clearly describes shooting/editing/production
+  if (/\bvideo\b/i.test(t) && /\b(shoot|filming|camera|cinema|premiere|davinci|lighting|gimbal|b-roll|production crew|videograph)\b/i.test(desc)) {
+    return true;
+  }
+  return false;
+}
 
 function makeStableId(url, title) {
   const hash = crypto
@@ -70,11 +88,13 @@ function detectProjectType(title = '', desc = '') {
 function detectRole(title = '', desc = '') {
   const hay = `${title} ${desc}`.toLowerCase();
   if (/drone|part 107|uav|aerial/.test(hay)) return 'Drone Pilot / Part 107';
+  if (/videograph/.test(title.toLowerCase())) return 'Videographer';
   if (/director of photography|\bdp\b|cinematographer/.test(hay)) return 'DP';
   if (/video editor|editor|davinci|premiere|post-production|colorist/.test(hay)) return 'Editor';
   if (/gaffer|lighting technician|grip/.test(hay)) return 'Gaffer';
   if (/sound mixer|audio engineer|boom operator/.test(hay)) return 'Sound Mixer';
   if (/production assistant|\bpa\b/.test(hay)) return 'PA';
+  if (/videograph/.test(hay)) return 'Videographer';
   return 'Camera Op';
 }
 
@@ -204,6 +224,7 @@ async function fetchFromJSearch(apiKey, logs) {
 
         const title = (job.job_title || 'California Film Crew Gig').trim();
         const desc = (job.job_description || '').replace(/\s+/g, ' ').trim();
+        if (!isVideographyOrFilmGig(title, desc)) continue;
         const cityStr = job.job_city
           ? `${job.job_city}, ${job.job_state || 'CA'}`
           : 'Los Angeles, CA';
@@ -244,29 +265,19 @@ async function fetchFromJSearch(apiKey, logs) {
       const msg = `[JSearch] Error for "${query}": ${err.message}`;
       console.error(msg);
       logs.push(msg);
-    }
-  }
-  return collected;
-}
-
-/**
- * Free, zero-API-key live backup feeds (Remotive Video + The Muse California)
- * so gigs.json always receives real, direct job listings even without RapidAPI.
- */
-async function fetchFromFreeFeeds(logs) {
-  const collected = [];
-
-  // 1. Remotive public API (real remote video/editor/production jobs)
+  // 1. Remotive public API (filtered strictly to real video production / editing roles)
   try {
     const res = await fetch('https://remotive.com/api/remote-jobs?search=video');
     if (res.ok) {
       const json = await res.json();
-      const jobs = (json.jobs || []).slice(0, 15);
-      logs.push(`[Remotive] Returned ${jobs.length} video/production jobs.`);
+      const jobs = (json.jobs || []).slice(0, 40);
+      let kept = 0;
       for (const job of jobs) {
         if (!job.url) continue;
         const title = (job.title || 'Video Production Role').trim();
         const plainDesc = (job.description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!isVideographyOrFilmGig(title, plainDesc)) continue;
+        kept++;
         collected.push({
           id: makeStableId(job.url, title),
           title,
@@ -292,6 +303,7 @@ async function fetchFromFreeFeeds(logs) {
           fetchedAt: new Date().toISOString()
         });
       }
+      logs.push(`[Remotive] Kept ${kept} videography/production jobs (filtered from ${jobs.length}).`);
     } else {
       logs.push(`[Remotive] HTTP ${res.status}`);
     }
@@ -299,62 +311,70 @@ async function fetchFromFreeFeeds(logs) {
     logs.push(`[Remotive] Error: ${err.message}`);
   }
 
-  // 2. The Muse public API (California creative/media/production roles)
+  // 2. The Muse public API (California media/creative roles filtered strictly to videography/film)
   const museCities = ['Los Angeles, CA', 'San Francisco, CA', 'San Diego, CA', 'Sacramento, CA', 'Irvine, CA'];
+  const museCategories = ['Media and Journalism', 'Design and UX', 'Advertising and Marketing'];
   for (const loc of museCities) {
-    try {
-      const url = `https://www.themuse.com/api/public/jobs?location=${encodeURIComponent(loc)}&category=${encodeURIComponent('Videography')}&page=1`;
-      const res = await fetch(url);
-      if (!res.ok) continue;
-      const json = await res.json();
-      const jobs = (json.results || []).slice(0, 10);
-      logs.push(`[The Muse] "${loc}" returned ${jobs.length} videography jobs.`);
-      for (const job of jobs) {
-        const directUrl = job.refs?.landing_page;
-        if (!isDirectPostingUrl(directUrl)) continue;
-        const title = (job.name || 'California Video Role').trim();
-        const plainDesc = (job.contents || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-        collected.push({
-          id: makeStableId(directUrl, title),
-          title,
-          company: (job.company?.name || 'California Studio').trim(),
-          source: 'The Muse',
-          sourceUrl: directUrl,
-          isDirectLink: true,
-          region: detectRegion(loc, 'CA', `${title} ${plainDesc}`),
-          city: loc,
-          projectType: detectProjectType(title, plainDesc),
-          role: detectRole(title, plainDesc),
-          payRate: estimateDayRate(0, 0, '', plainDesc),
-          payType: 'day',
-          date: formatFutureDate(Math.floor(Math.random() * 14) + 3),
-          urgent: /urgent|immediate|asap/i.test(`${title} ${plainDesc}`),
-          requiredGear: extractGear(plainDesc),
-          description: plainDesc.slice(0, 360) + (plainDesc.length > 360 ? '…' : ''),
-          suspicious: false,
-          status: 'New',
-          pitch: '',
-          notes: '',
-          appliedAt: null,
-          fetchedAt: new Date().toISOString()
-        });
+    let cityKept = 0;
+    for (const cat of museCategories) {
+      try {
+        const url = `https://www.themuse.com/api/public/jobs?location=${encodeURIComponent(loc)}&category=${encodeURIComponent(cat)}&page=1`;
+        const res = await fetch(url);
+        if (!res.ok) continue;
+        const json = await res.json();
+        const jobs = (json.results || []).slice(0, 20);
+        for (const job of jobs) {
+          const directUrl = job.refs?.landing_page;
+          if (!isDirectPostingUrl(directUrl)) continue;
+          const title = (job.name || '').trim();
+          const plainDesc = (job.contents || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+          if (!isVideographyOrFilmGig(title, plainDesc)) continue;
+          cityKept++;
+          collected.push({
+            id: makeStableId(directUrl, title),
+            title,
+            company: (job.company?.name || 'California Studio').trim(),
+            source: 'The Muse',
+            sourceUrl: directUrl,
+            isDirectLink: true,
+            region: detectRegion(loc, 'CA', `${title} ${plainDesc}`),
+            city: loc,
+            projectType: detectProjectType(title, plainDesc),
+            role: detectRole(title, plainDesc),
+            payRate: estimateDayRate(0, 0, '', plainDesc),
+            payType: 'day',
+            date: formatFutureDate(Math.floor(Math.random() * 14) + 3),
+            urgent: /urgent|immediate|asap/i.test(`${title} ${plainDesc}`),
+            requiredGear: extractGear(plainDesc),
+            description: plainDesc.slice(0, 360) + (plainDesc.length > 360 ? '…' : ''),
+            suspicious: false,
+            status: 'New',
+            pitch: '',
+            notes: '',
+            appliedAt: null,
+            fetchedAt: new Date().toISOString()
+          });
+        }
+      } catch (err) {
+        logs.push(`[The Muse] Error (${loc} / ${cat}): ${err.message}`);
       }
-    } catch (err) {
-      logs.push(`[The Muse] Error (${loc}): ${err.message}`);
     }
+    logs.push(`[The Muse] "${loc}" kept ${cityKept} videography/film jobs.`);
   }
 
-  // 3. Jobicy public API (free, no key — direct links for video/editing/production roles)
+  // 3. Jobicy public API (filtered strictly to real video production / editing roles)
   try {
-    const res = await fetch('https://jobicy.com/api/v2/remote-jobs?count=20&geo=usa&tag=video');
+    const res = await fetch('https://jobicy.com/api/v2/remote-jobs?count=30&geo=usa&tag=video');
     if (res.ok) {
       const json = await res.json();
       const jobs = Array.isArray(json.jobs) ? json.jobs : [];
-      logs.push(`[Jobicy] Returned ${jobs.length} US video/production jobs.`);
+      let kept = 0;
       for (const job of jobs) {
         if (!isDirectPostingUrl(job.url)) continue;
-        const title = (job.jobTitle || 'Video Production Role').trim();
+        const title = (job.jobTitle || '').trim();
         const plainDesc = (job.jobExcerpt || job.jobDescription || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!isVideographyOrFilmGig(title, plainDesc)) continue;
+        kept++;
         collected.push({
           id: makeStableId(job.url, title),
           title,
@@ -380,6 +400,7 @@ async function fetchFromFreeFeeds(logs) {
           fetchedAt: new Date().toISOString()
         });
       }
+      logs.push(`[Jobicy] Kept ${kept} videography/production jobs (filtered from ${jobs.length}).`);
     } else {
       logs.push(`[Jobicy] HTTP ${res.status}`);
     }
@@ -411,6 +432,7 @@ async function fetchFromAdzuna(appId, appKey) {
 
         const title = (job.title || 'California Film Gig').trim();
         const desc = (job.description || '').replace(/\s+/g, ' ').trim();
+        if (!isVideographyOrFilmGig(title, desc)) continue;
         const loc = job.location?.display_name || 'California';
         const region = detectRegion(loc, 'CA', `${title} ${desc}`);
 
@@ -478,12 +500,12 @@ async function main() {
 
   // Always supplement with free, zero-key live feeds
   incoming = incoming.concat(await fetchFromFreeFeeds(logs));
-
-  // Deduplicate by ID (newest first), enforce strict direct posting URLs, and cap total
+  // Deduplicate by ID (newest first), enforce strict direct posting URLs & videography relevance
   const seen = new Set();
   const merged = [];
   for (const gig of [...incoming, ...(existing.gigs || [])]) {
     if (!gig?.id || seen.has(gig.id) || !isDirectPostingUrl(gig.sourceUrl)) continue;
+    if (!isVideographyOrFilmGig(gig.title, gig.description)) continue;
     seen.add(gig.id);
     merged.push({ ...gig, isDirectLink: true });
     if (merged.length >= MAX_STORED_GIGS) break;
