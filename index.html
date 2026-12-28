@@ -130,6 +130,12 @@
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Chrome Extension Status Badge (Shown automatically when companion extension is installed) -->
+        <span id="extension-connected-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-semibold text-emerald-300" title="SetPilot Companion Chrome Extension is active">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          Extension Connected
+        </span>
+
         <!-- Quick Scan Button -->
         <button onclick="scanForNewGigs()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cinema-surface hover:bg-cinema-elevated border border-cinema-border text-xs font-medium text-slate-200 transition">
           <i data-lucide="radar" class="w-4 h-4 text-amber-400"></i>
@@ -301,8 +307,32 @@
           with Google Calendar API OAuth2 or CalDAV sync to pull real holds/bookings.
        ============================================================================ */
 
-    const STORAGE_KEY = 'setpilot_state_v1';
+    const STORAGE_KEY = 'setpilot_state_v2';
     const GEMINI_KEY_STORAGE = 'setpilot_gemini_api_key';
+
+    const JOB_SOURCES = [
+      { name: 'Staff Me Up', url: 'https://staffmeup.com/' },
+      { name: 'ProductionHUB', url: 'https://www.productionhub.com/' },
+      { name: 'Backstage', url: 'https://www.backstage.com/casting/open-casting-calls/film-production/' },
+      { name: 'Mandy', url: 'https://www.mandy.com/us/jobs/los-angeles-ca-crew/' },
+      { name: 'EntertainmentCareers.Net', url: 'https://www.entertainmentcareers.net/film-tv-reality-production-jobs/jcat.asp?jcat=109&state=CA' },
+      { name: 'Indeed', url: 'https://www.indeed.com/q-film-crew-l-california-jobs.html' },
+      { name: 'Upwork', url: 'https://www.upwork.com/freelance-jobs/film-production/los-angeles-ca/' },
+      { name: 'NeedaCrew', url: 'https://www.needacrew.com/work/film-jobs-in-san-francisco' },
+      { name: 'ZipRecruiter', url: 'https://www.ziprecruiter.com/Jobs/Freelance-Film-Production/--in-California' },
+      { name: 'Craigslist', url: 'https://losangeles.craigslist.org/search/cwg' }
+    ];
+
+    function renderSourceBadge(gig) {
+      if (!gig || !gig.source) return '';
+      const url = gig.sourceUrl || '#';
+      return `
+        <a href="${url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-medium rounded-full bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 transition" title="View original listing on ${gig.source}">
+          <span>via ${gig.source}</span>
+          <i data-lucide="external-link" class="w-3 h-3"></i>
+        </a>
+      `;
+    }
 
     const CA_REGIONS = [
       'Los Angeles',
@@ -369,6 +399,7 @@
           search: '',
           region: 'All',
           projectType: 'All',
+          source: 'All',
           hideRedFlags: false
         },
         crmFilterStage: 'All',
@@ -420,6 +451,8 @@
             id: 'gig-1',
             title: 'EV Automotive Commercial — Camera Op + Gimbal',
             company: 'Pacific Frame Productions',
+            source: 'Staff Me Up',
+            sourceUrl: 'https://staffmeup.com/',
             region: 'Los Angeles',
             city: 'Culver City, CA',
             projectType: 'Commercial',
@@ -440,6 +473,8 @@
             id: 'gig-2',
             title: 'Aerial Coastal B-Roll — Part 107 Drone Pilot',
             company: 'Golden Gate Media',
+            source: 'NeedaCrew',
+            sourceUrl: 'https://www.needacrew.com/work/film-jobs-in-san-francisco',
             region: 'Bay Area',
             city: 'San Francisco, CA',
             projectType: 'Documentary',
@@ -460,6 +495,8 @@
             id: 'gig-3',
             title: 'Biotech Founder Profile — DP w/ Lighting',
             company: 'Torrey Pines Creative',
+            source: 'ProductionHUB',
+            sourceUrl: 'https://www.productionhub.com/',
             region: 'San Diego',
             city: 'La Jolla, CA',
             projectType: 'Corporate',
@@ -480,6 +517,8 @@
             id: 'gig-4',
             title: 'Indie Pop Music Video — Director of Photography',
             company: 'Silverlake Sound & Vision',
+            source: 'Backstage',
+            sourceUrl: 'https://www.backstage.com/casting/open-casting-calls/film-production/',
             region: 'Los Angeles',
             city: 'Echo Park, CA',
             projectType: 'Music Video',
@@ -500,6 +539,8 @@
             id: 'gig-5',
             title: 'Luxury Vineyard Wedding — Lead Videographer',
             company: 'Montecito Film Co.',
+            source: 'Indeed',
+            sourceUrl: 'https://www.indeed.com/q-film-crew-l-california-jobs.html',
             region: 'Santa Barbara',
             city: 'Santa Ynez, CA',
             projectType: 'Wedding',
@@ -520,6 +561,8 @@
             id: 'gig-6',
             title: 'URGENT: Crypto Conference Shoot — Exposure Only!',
             company: 'Stealth Web3 Collective',
+            source: 'Craigslist',
+            sourceUrl: 'https://losangeles.craigslist.org/search/cwg',
             region: 'Los Angeles',
             city: 'Downtown LA, CA',
             projectType: 'Live Event',
@@ -540,6 +583,8 @@
             id: 'gig-7',
             title: 'Full-Day Commercial + Editing — $200 Flat',
             company: 'QuickFlip Marketing',
+            source: 'Craigslist',
+            sourceUrl: 'https://losangeles.craigslist.org/search/cwg',
             region: 'Inland Empire',
             city: 'Riverside, CA',
             projectType: 'Commercial',
@@ -560,6 +605,8 @@
             id: 'gig-8',
             title: 'Mystery Feature Film — Send Gear Serial #s to Apply',
             company: 'Unverified Production LLC',
+            source: 'Craigslist',
+            sourceUrl: 'https://losangeles.craigslist.org/search/cwg',
             region: 'Los Angeles',
             city: 'Hollywood, CA',
             projectType: 'Commercial',
@@ -580,6 +627,8 @@
             id: 'gig-9',
             title: 'Coastal Roasters Brand Spot — DP',
             company: 'Sunbreak Studios',
+            source: 'Mandy',
+            sourceUrl: 'https://www.mandy.com/us/jobs/los-angeles-ca-crew/',
             region: 'Orange County',
             city: 'Costa Mesa, CA',
             projectType: 'Commercial',
@@ -600,6 +649,8 @@
             id: 'gig-10',
             title: 'Silicon Valley AI Documentary — B-Cam Op',
             company: 'Bayfront Docs',
+            source: 'Staff Me Up',
+            sourceUrl: 'https://staffmeup.com/',
             region: 'Bay Area',
             city: 'Palo Alto, CA',
             projectType: 'Documentary',
@@ -620,6 +671,8 @@
             id: 'gig-11',
             title: 'State Capitol Policy Summit — Multi-Cam Op',
             company: 'Capitol Broadcast Group',
+            source: 'ZipRecruiter',
+            sourceUrl: 'https://www.ziprecruiter.com/Jobs/Freelance-Film-Production/--in-California',
             region: 'Sacramento',
             city: 'Sacramento, CA',
             projectType: 'Live Event',
@@ -640,6 +693,8 @@
             id: 'gig-12',
             title: 'Surf Apparel Lookbook — Drone + Water/Beach Cam',
             company: 'Encinitas Collective',
+            source: 'ProductionHUB',
+            sourceUrl: 'https://www.productionhub.com/',
             region: 'San Diego',
             city: 'Encinitas, CA',
             projectType: 'Commercial',
@@ -660,6 +715,8 @@
             id: 'gig-13',
             title: 'Short-Form Documentary Editor (Remote / LA)',
             company: 'Westside Post House',
+            source: 'Upwork',
+            sourceUrl: 'https://www.upwork.com/freelance-jobs/film-production/los-angeles-ca/',
             region: 'Los Angeles',
             city: 'Santa Monica, CA',
             projectType: 'Documentary',
@@ -680,6 +737,8 @@
             id: 'gig-14',
             title: 'Oakland Hip-Hop Music Video — Steadicam / Gimbal Op',
             company: 'Town Biz Visuals',
+            source: 'Backstage',
+            sourceUrl: 'https://www.backstage.com/casting/open-casting-calls/film-production/',
             region: 'Bay Area',
             city: 'Oakland, CA',
             projectType: 'Music Video',
@@ -700,6 +759,8 @@
             id: 'gig-15',
             title: 'Corporate Keynote & Recap — Lead Videographer',
             company: 'Irvine Tech Partners',
+            source: 'EntertainmentCareers.Net',
+            sourceUrl: 'https://www.entertainmentcareers.net/film-tv-reality-production-jobs/jcat.asp?jcat=109&state=CA',
             region: 'Orange County',
             city: 'Irvine, CA',
             projectType: 'Corporate',
@@ -720,6 +781,8 @@
             id: 'gig-16',
             title: 'Wedding Film — Second Shooter ($250 for 12 hrs)',
             company: 'Budget Bride Videos',
+            source: 'Craigslist',
+            sourceUrl: 'https://losangeles.craigslist.org/search/cwg',
             region: 'San Diego',
             city: 'Chula Vista, CA',
             projectType: 'Wedding',
@@ -740,6 +803,8 @@
             id: 'gig-17',
             title: 'Urgent: Private Jet Lifestyle Shoot — Text WhatsApp Only',
             company: 'Unknown Client',
+            source: 'Craigslist',
+            sourceUrl: 'https://losangeles.craigslist.org/search/cwg',
             region: 'Orange County',
             city: 'Newport Beach, CA',
             projectType: 'Commercial',
@@ -760,6 +825,8 @@
             id: 'gig-18',
             title: 'Santa Barbara Film Festival — Live Red Carpet Op',
             company: 'Riviera Events Media',
+            source: 'EntertainmentCareers.Net',
+            sourceUrl: 'https://www.entertainmentcareers.net/film-tv-reality-production-jobs/jcat.asp?jcat=109&state=CA',
             region: 'Santa Barbara',
             city: 'Santa Barbara, CA',
             projectType: 'Live Event',
@@ -789,6 +856,11 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return getDefaultState();
         const parsed = JSON.parse(raw);
+        if (!parsed.filtersUI) {
+          parsed.filtersUI = { search: '', region: 'All', projectType: 'All', source: 'All', hideRedFlags: false };
+        } else if (!parsed.filtersUI.source) {
+          parsed.filtersUI.source = 'All';
+        }
         // Reset daily counter if it's a new calendar day
         const today = offsetDate(0);
         if (parsed.dailyAppsDate !== today) {
@@ -815,6 +887,17 @@
       saveState();
       showToast('Demo data restored.', 'info');
       render();
+    }
+
+    function logActivity(text) {
+      state.activityLog.unshift({
+        id: `act-${Date.now()}`,
+        time: 'Just now',
+        text
+      });
+      if (state.activityLog.length > 20) {
+        state.activityLog = state.activityLog.slice(0, 20);
+      }
     }
 
     // ==================== SMART MATCHING & RED-FLAG ENGINE ====================
@@ -976,6 +1059,38 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
     }
 
     // ==================== GIG ACTIONS ====================
+    // Reliable clipboard copy helper (works inside iframes and mobile Safari)
+    function copyToClipboard(text) {
+      try {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'fixed';
+        temp.style.top = '-9999px';
+        temp.style.left = '-9999px';
+        document.body.appendChild(temp);
+        temp.select();
+        temp.setSelectionRange(0, 99999);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(temp);
+        return ok;
+      } catch (e) {
+        console.error('Clipboard copy failed:', e);
+        return false;
+      }
+    }
+
+    function copyPitchOnly(gigId) {
+      const gig = state.gigs.find(g => g.id === gigId);
+      if (!gig) return;
+      const textarea = document.getElementById(`pitch-text-${gigId}`);
+      const text = textarea ? textarea.value : (gig.pitch || generateTemplatePitch(gig));
+      gig.pitch = text;
+      saveState();
+      const copied = copyToClipboard(text);
+      showToast(copied ? 'Pitch copied to clipboard!' : 'Could not copy automatically — select text to copy.', copied ? 'success' : 'warning');
+    }
+
     function queueOrApplyGig(gigId) {
       const gig = state.gigs.find(g => g.id === gigId);
       if (!gig) return;
@@ -1020,13 +1135,100 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
       }
       const textarea = document.getElementById(`pitch-text-${gigId}`);
       if (textarea) gig.pitch = textarea.value;
+      if (!gig.pitch) gig.pitch = generateTemplatePitch(gig);
+
+      // Broadcast pitch to the SetPilot Companion Chrome Extension (if installed)
+      sendPitchToExtension(gig);
+
+      const copied = copyToClipboard(gig.pitch);
       gig.status = 'Applied';
       gig.appliedAt = offsetDate(0);
       state.dailyAppsCount += 1;
-      logActivity(`Sent tailored pitch to ${gig.company} for ${gig.title}.`);
+      logActivity(`Copied pitch & opened ${gig.source || 'listing'} for ${gig.title} (${gig.company}).`);
       saveState();
       render();
-      showToast(`Application sent to ${gig.company}!`, 'success');
+
+      if (gig.sourceUrl) {
+        window.open(gig.sourceUrl, '_blank', 'noopener,noreferrer');
+        showToast(
+          isExtensionConnected()
+            ? `Sent to SetPilot Extension! Opening ${gig.source || 'listing'} to auto-fill.`
+            : copied
+              ? `Pitch copied! Opening ${gig.source || 'listing'} — paste & submit.`
+              : `Opening ${gig.source || 'listing'} (marked Applied).`,
+          'success'
+        );
+      } else {
+        showToast(copied ? `Pitch copied & marked Applied for ${gig.company}!` : `Marked Applied for ${gig.company}.`, 'success');
+      }
+    }
+
+    // ==================== CHROME EXTENSION BRIDGE ====================
+    function isExtensionConnected() {
+      return document.documentElement.dataset.setpilotExtension === 'active';
+    }
+
+    function updateExtensionBadgeUI() {
+      const badge = document.getElementById('extension-connected-badge');
+      if (!badge) return;
+      if (isExtensionConnected()) {
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function sendPitchToExtension(gig) {
+      try {
+        window.postMessage({
+          type: 'SETPILOT_QUEUE_PITCH',
+          payload: {
+            id: gig.id,
+            title: gig.title,
+            company: gig.company,
+            role: gig.role,
+            source: gig.source || '',
+            sourceUrl: gig.sourceUrl || '',
+            reel: getBestReelForGig(gig),
+            pitch: gig.pitch
+          }
+        }, '*');
+      } catch (err) {
+        console.warn('Could not message SetPilot extension:', err);
+      }
+    }
+
+    window.addEventListener('message', (event) => {
+      if (event.source !== window || !event.data) return;
+      if (event.data.type === 'SETPILOT_EXTENSION_READY') {
+        document.documentElement.dataset.setpilotExtension = 'active';
+        updateExtensionBadgeUI();
+      }
+    });
+
+    function emailPitchForGig(gigId) {
+      const gig = state.gigs.find(g => g.id === gigId);
+      if (!gig) return;
+      if (state.dailyAppsCount >= state.preferences.dailyLimit) {
+        showToast(`Daily application limit (${state.preferences.dailyLimit}) reached. Increase limit in Filters or wait until tomorrow.`, 'warning');
+        return;
+      }
+      const textarea = document.getElementById(`pitch-text-${gigId}`);
+      if (textarea) gig.pitch = textarea.value;
+      if (!gig.pitch) gig.pitch = generateTemplatePitch(gig);
+
+      copyToClipboard(gig.pitch);
+      gig.status = 'Applied';
+      gig.appliedAt = offsetDate(0);
+      state.dailyAppsCount += 1;
+      logActivity(`Opened email draft for ${gig.company} — ${gig.title}.`);
+      saveState();
+      render();
+
+      const subject = encodeURIComponent(`Crew Inquiry: ${gig.role} — ${gig.title} (${formatDateShort(gig.date)})`);
+      const body = encodeURIComponent(gig.pitch);
+      window.location.href = `mailto:?subject=${subject}&body=${body}`;
+      showToast('Opening your email app with pitch pre-filled (and copied to clipboard).', 'success');
     }
 
     function skipQueuedGig(gigId) {
@@ -1038,41 +1240,78 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
       showToast('Gig skipped and archived.', 'info');
     }
 
+    function updatePitchDraft(gigId, value) {
+      const gig = state.gigs.find(g => g.id === gigId);
+      if (!gig) return;
+      gig.pitch = value;
+      saveState();
+    }
+
     function updateGigStatus(gigId, newStatus) {
       const gig = state.gigs.find(g => g.id === gigId);
       if (!gig) return;
       gig.status = newStatus;
 
-      // Sync Booked or On Hold automatically to Availability Calendar
+      // Sync Booked or On Hold directly to the Conflict-Free Calendar
       if (newStatus === 'Booked' || newStatus === 'On Hold') {
         const calType = newStatus === 'Booked' ? 'booked' : 'hold';
-        const existingIdx = state.calendarEvents.findIndex(e => e.gigId === gig.id);
-        const evObj = {
-          id: existingIdx >= 0 ? state.calendarEvents[existingIdx].id : `cal-gig-${gig.id}`,
+        const existingIdx = state.calendarEvents.findIndex(ev => ev.gigId === gig.id || ev.date === gig.date);
+        const entry = {
+          id: `cal-gig-${gig.id}`,
           date: gig.date,
           title: `${gig.title} (${gig.company})`,
           type: calType,
           gigId: gig.id
         };
-        if (existingIdx >= 0) state.calendarEvents[existingIdx] = evObj;
-        else state.calendarEvents.push(evObj);
-        showToast(`Status updated to ${newStatus} & synced to Calendar!`, 'success');
+        if (existingIdx >= 0) state.calendarEvents[existingIdx] = entry;
+        else state.calendarEvents.push(entry);
+        logActivity(`Marked "${gig.title}" as ${newStatus} — synced to Calendar (${formatDateShort(gig.date)}).`);
       } else {
-        // Remove synced calendar event if moved out of Booked/On Hold
-        state.calendarEvents = state.calendarEvents.filter(e => e.gigId !== gig.id);
-        showToast(`Moved to ${newStatus}.`, 'info');
+        state.calendarEvents = state.calendarEvents.filter(ev => ev.gigId !== gig.id);
       }
 
-      logActivity(`Updated "${gig.title}" to ${newStatus}.`);
       saveState();
       render();
+      showToast(`Updated status to "${newStatus}".`, 'success');
     }
 
-    function updateGigNotes(gigId, notes) {
+    function updateGigNotes(gigId, value) {
       const gig = state.gigs.find(g => g.id === gigId);
       if (!gig) return;
-      gig.notes = notes;
+      gig.notes = value;
       saveState();
+    }
+
+    function runAutoApplyBatch() {
+      const remaining = state.preferences.dailyLimit - state.dailyAppsCount;
+      if (remaining <= 0) {
+        showToast(`Daily limit (${state.preferences.dailyLimit}) already reached today.`, 'warning');
+        return;
+      }
+
+      const candidates = state.gigs
+        .filter(g => g.status === 'New' || g.status === 'Queued')
+        .map(g => ({ gig: g, analysis: analyzeGig(g) }))
+        .filter(({ analysis }) => !analysis.hasRedFlag && !analysis.hasConflict && analysis.score >= 70)
+        .sort((a, b) => b.analysis.score - a.analysis.score)
+        .slice(0, remaining);
+
+      if (candidates.length === 0) {
+        showToast('No clean, conflict-free high-match gigs available to auto-apply.', 'info');
+        return;
+      }
+
+      candidates.forEach(({ gig }) => {
+        if (!gig.pitch) gig.pitch = generateTemplatePitch(gig);
+        gig.status = 'Applied';
+        gig.appliedAt = offsetDate(0);
+        state.dailyAppsCount += 1;
+      });
+
+      logActivity(`Auto-Apply Batch sent ${candidates.length} tailored application${candidates.length > 1 ? 's' : ''}.`);
+      saveState();
+      render();
+      showToast(`Auto-applied to ${candidates.length} top matching CA gig${candidates.length > 1 ? 's' : ''}!`, 'success');
     }
 
     // Simulate scraping 2 fresh California gigs
@@ -1081,6 +1320,8 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
         {
           title: 'Malibu Luxury Real Estate — Drone + Gimbal',
           company: 'Pacific Coast Estates',
+          source: 'Mandy',
+          sourceUrl: 'https://www.mandy.com/us/jobs/los-angeles-ca-crew/',
           region: 'Los Angeles',
           city: 'Malibu, CA',
           projectType: 'Commercial',
@@ -1094,6 +1335,8 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
         {
           title: 'Napa Valley Harvest Documentary — DP',
           company: 'Sonoma Reel Films',
+          source: 'NeedaCrew',
+          sourceUrl: 'https://www.needacrew.com/work/film-jobs-in-san-francisco',
           region: 'Bay Area',
           city: 'Napa, CA',
           projectType: 'Documentary',
@@ -1107,6 +1350,8 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
         {
           title: 'San Diego Comic/Gaming Expo — Roaming Cam Op',
           company: 'PixelStage Live',
+          source: 'Staff Me Up',
+          sourceUrl: 'https://staffmeup.com/',
           region: 'San Diego',
           city: 'San Diego, CA',
           projectType: 'Live Event',
@@ -1120,6 +1365,8 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
         {
           title: 'Silicon Beach Startup Launch — Corporate Shoot',
           company: 'Venice Brand Lab',
+          source: 'ProductionHUB',
+          sourceUrl: 'https://www.productionhub.com/',
           region: 'Los Angeles',
           city: 'Venice, CA',
           projectType: 'Corporate',
@@ -1132,128 +1379,94 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
         }
       ];
 
-      // Pick 2 random items not yet added by title
-      const existingTitles = new Set(state.gigs.map(g => g.title));
-      const available = pool.filter(p => !existingTitles.has(p.title));
-      const toAdd = (available.length >= 2 ? available.slice(0, 2) : pool.slice(0, 2)).map((item, idx) => ({
-        ...item,
-        id: `gig-scan-${Date.now()}-${idx}`,
-        payType: 'day',
-        suspicious: false,
-        status: 'New',
-        pitch: '',
-        notes: '',
-        appliedAt: null
-      }));
+      const shuffled = pool.sort(() => 0.5 - Math.random()).slice(0, 2);
+      shuffled.forEach((item, idx) => {
+        state.gigs.unshift({
+          ...item,
+          id: `gig-scan-${Date.now()}-${idx}`,
+          payType: 'day',
+          suspicious: false,
+          status: 'New',
+          pitch: '',
+          notes: '',
+          appliedAt: null
+        });
+      });
 
-      state.gigs.unshift(...toAdd);
-      logActivity(`Scanned CA boards: found ${toAdd.length} fresh matching gigs.`);
+      logActivity(`Scanned CA job boards — found 2 fresh gigs (${shuffled.map(s => s.region).join(', ')}).`);
       saveState();
       render();
-      showToast(`Found ${toAdd.length} new California gigs!`, 'success');
-    }
-
-    function runAutoApplyBatch() {
-      let remaining = state.preferences.dailyLimit - state.dailyAppsCount;
-      if (remaining <= 0) {
-        showToast(`Daily limit (${state.preferences.dailyLimit}) already reached.`, 'warning');
-        return;
-      }
-
-      let count = 0;
-      const candidates = state.gigs
-        .filter(g => g.status === 'New')
-        .map(g => ({ gig: g, analysis: analyzeGig(g) }))
-        .filter(x => !x.analysis.hasRedFlag && x.analysis.score >= 70)
-        .sort((a, b) => b.analysis.score - a.analysis.score);
-
-      for (const item of candidates) {
-        if (remaining <= 0) break;
-        item.gig.pitch = generateTemplatePitch(item.gig);
-        item.gig.status = 'Applied';
-        item.gig.appliedAt = offsetDate(0);
-        state.dailyAppsCount += 1;
-        remaining -= 1;
-        count += 1;
-      }
-
-      if (count > 0) {
-        logActivity(`Auto-Apply Batch sent ${count} tailored applications (skipped red flags & conflicts).`);
-        saveState();
-        render();
-        showToast(`Auto-applied to ${count} top matching gigs!`, 'success');
-      } else {
-        showToast('No new conflict-free gigs above 70% match to auto-apply.', 'info');
-      }
-    }
-
-    function logActivity(text) {
-      state.activityLog.unshift({ id: `act-${Date.now()}`, time: 'Just now', text });
-      if (state.activityLog.length > 12) state.activityLog.pop();
+      showToast('Found 2 new California film gigs!', 'success');
     }
 
     // ==================== NAVIGATION ====================
-    const NAV_ITEMS = [
-      { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
-      { id: 'feed', label: 'Gig Feed', icon: 'compass' },
-      { id: 'queue', label: 'Approval Queue', icon: 'inbox' },
-      { id: 'crm', label: 'Bookings & CRM', icon: 'briefcase' },
-      { id: 'calendar', label: 'Calendar', icon: 'calendar' },
-      { id: 'profile', label: 'Profile & Gear', icon: 'sliders-horizontal' }
-    ];
-
-    function setView(viewId) {
-      state.currentView = viewId;
+    function navigateTo(view) {
+      state.currentView = view;
       saveState();
       render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function setAutomationMode(mode) {
+      state.preferences.automationMode = mode;
+      saveState();
+      render();
+      showToast(mode === 'auto' ? 'Switched to Full Auto-Apply Mode.' : 'Switched to Review & Approve Mode.', 'info');
+    }
+
     function renderNavigation() {
       const queuedCount = state.gigs.filter(g => g.status === 'Queued').length;
+      const repliedCount = state.gigs.filter(g => g.status === 'Replied').length;
 
-      // Desktop Sidebar
+      const items = [
+        { id: 'dashboard', label: 'Dashboard', short: 'Home', icon: 'layout-dashboard' },
+        { id: 'feed', label: 'CA Gig Feed', short: 'Gigs', icon: 'film' },
+        { id: 'queue', label: 'Approval Queue', short: 'Queue', icon: 'send', badge: queuedCount },
+        { id: 'crm', label: 'Bookings & CRM', short: 'Bookings', icon: 'briefcase', badge: repliedCount },
+        { id: 'calendar', label: 'Calendar', short: 'Cal', icon: 'calendar' },
+        { id: 'profile', label: 'Profile & Gear', short: 'Profile', icon: 'sliders' }
+      ];
+
       const sidebarNav = document.getElementById('sidebar-nav');
-      sidebarNav.innerHTML = NAV_ITEMS.map(item => {
+      sidebarNav.innerHTML = items.map(item => {
         const active = state.currentView === item.id;
         return `
-          <button onclick="setView('${item.id}')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
+          <button onclick="navigateTo('${item.id}')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
             active
-              ? 'bg-amber-400/15 text-amber-300 border border-amber-400/25'
-              : 'text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent'
+              ? 'bg-amber-400/15 text-amber-300 border border-amber-400/30'
+              : 'text-slate-400 hover:text-white hover:bg-cinema-elevated/60 border border-transparent'
           }">
             <span class="flex items-center gap-3">
               <i data-lucide="${item.icon}" class="w-4 h-4"></i>
               ${item.label}
             </span>
-            ${item.id === 'queue' && queuedCount > 0 ? `<span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-400 text-slate-950">${queuedCount}</span>` : ''}
+            ${item.badge ? `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full ${active ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300'}">${item.badge}</span>` : ''}
           </button>
         `;
       }).join('');
 
-      // Mobile Bottom Nav
       const mobileNav = document.getElementById('mobile-nav');
-      mobileNav.innerHTML = NAV_ITEMS.map(item => {
+      mobileNav.innerHTML = items.map(item => {
         const active = state.currentView === item.id;
         return `
-          <button onclick="setView('${item.id}')" class="relative flex flex-col items-center justify-center py-1 px-2 rounded-xl transition ${
-            active ? 'text-amber-400' : 'text-slate-400'
+          <button onclick="navigateTo('${item.id}')" class="relative flex flex-col items-center gap-1 px-2 py-1 rounded-xl transition ${
+            active ? 'text-amber-400' : 'text-slate-400 hover:text-slate-200'
           }">
             <i data-lucide="${item.icon}" class="w-5 h-5"></i>
-            <span class="text-[10px] font-medium mt-1">${item.label.split(' ')[0]}</span>
-            ${item.id === 'queue' && queuedCount > 0 ? `<span class="absolute top-0 right-1 w-4 h-4 text-[9px] font-bold rounded-full bg-amber-400 text-slate-950 flex items-center justify-center">${queuedCount}</span>` : ''}
+            <span class="text-[10px] font-medium">${item.short}</span>
+            ${item.badge ? `<span class="absolute top-0 right-0.5 w-4 h-4 text-[9px] font-bold rounded-full bg-amber-400 text-slate-950 flex items-center justify-center">${item.badge}</span>` : ''}
           </button>
         `;
       }).join('');
 
-      // Sidebar Footer Stats
+      // Update sidebar daily cap & mode indicator
       const pct = Math.min(100, Math.round((state.dailyAppsCount / state.preferences.dailyLimit) * 100));
       document.getElementById('sidebar-daily-count').textContent = `${state.dailyAppsCount} / ${state.preferences.dailyLimit}`;
       document.getElementById('sidebar-daily-bar').style.width = `${pct}%`;
 
       const modeBadge = document.getElementById('sidebar-mode-badge');
       if (state.preferences.automationMode === 'auto') {
-        modeBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Full Auto`;
+        modeBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Full Auto-Apply`;
       } else {
         modeBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Review Mode`;
       }
@@ -1261,31 +1474,31 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
 
     // ==================== VIEW 1: DASHBOARD ====================
     function renderDashboard() {
-      const queued = state.gigs.filter(g => g.status === 'Queued');
-      const replies = state.gigs.filter(g => g.status === 'Replied');
-      const bookedEvents = state.calendarEvents.filter(e => e.type === 'booked' && e.date >= offsetDate(0));
+      const queuedGigs = state.gigs.filter(g => g.status === 'Queued');
+      const repliedGigs = state.gigs.filter(g => g.status === 'Replied');
       const urgentGigs = state.gigs.filter(g => g.urgent && (g.status === 'New' || g.status === 'Queued'));
-      const dailyPct = Math.min(100, Math.round((state.dailyAppsCount / state.preferences.dailyLimit) * 100));
+      const upcomingBooked = state.calendarEvents.filter(e => e.type === 'booked' && e.date >= offsetDate(0));
+      const pct = Math.min(100, Math.round((state.dailyAppsCount / state.preferences.dailyLimit) * 100));
 
       return `
         <div class="space-y-6">
-          <!-- Urgent Gig Alert Banner -->
           ${urgentGigs.length > 0 ? `
-            <div class="p-4 rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-cinema-surface border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-cinema-surface border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div class="flex items-start gap-3.5">
-                <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-400/30 flex items-center justify-center shrink-0">
-                  <i data-lucide="flame" class="w-5 h-5 text-amber-400"></i>
+                <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center shrink-0">
+                  <i data-lucide="zap" class="w-5 h-5 text-amber-400"></i>
                 </div>
                 <div>
-                  <div class="flex items-center gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
                     <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Urgent Shoot Alert</span>
                     <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-400/20 text-amber-300">${urgentGigs.length} Active</span>
+                    ${renderSourceBadge(urgentGigs[0])}
                   </div>
-                  <p class="text-sm font-semibold text-white mt-0.5">${urgentGigs[0].title} — ${urgentGigs[0].city} ($${urgentGigs[0].payRate}/day)</p>
+                  <p class="text-sm font-semibold text-white mt-1">${urgentGigs[0].title} — ${urgentGigs[0].city} ($${urgentGigs[0].payRate}/day)</p>
                   <p class="text-xs text-slate-400 mt-0.5">Shoot date: ${formatDateShort(urgentGigs[0].date)} • High match for your gear</p>
                 </div>
               </div>
-              <button onclick="setView('feed')" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shrink-0 transition">
+              <button onclick="navigateTo('feed')" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shrink-0 transition">
                 Review Urgent Gigs
               </button>
             </div>
@@ -1295,82 +1508,82 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="p-5 rounded-2xl bg-cinema-surface border border-cinema-border space-y-3">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-slate-400">Applied Today</span>
-                <i data-lucide="send" class="w-4 h-4 text-amber-400"></i>
+                <span class="text-xs font-medium text-slate-400">Daily Applications</span>
+                <i data-lucide="gauge" class="w-4 h-4 text-amber-400"></i>
               </div>
               <div class="flex items-baseline gap-1.5">
                 <span class="text-2xl font-extrabold text-white">${state.dailyAppsCount}</span>
-                <span class="text-xs text-slate-400">/ ${state.preferences.dailyLimit} daily cap</span>
+                <span class="text-xs text-slate-400">/ ${state.preferences.dailyLimit} cap</span>
               </div>
               <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                <div class="h-full bg-amber-400 rounded-full" style="width: ${dailyPct}%"></div>
+                <div class="h-full bg-amber-400 rounded-full" style="width: ${pct}%"></div>
               </div>
             </div>
 
-            <div onclick="setView('queue')" class="p-5 rounded-2xl bg-cinema-surface hover:bg-cinema-elevated border border-cinema-border cursor-pointer transition space-y-2">
+            <button onclick="navigateTo('queue')" class="p-5 rounded-2xl bg-cinema-surface hover:bg-cinema-elevated border border-cinema-border text-left space-y-2 transition">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-medium text-slate-400">Approval Queue</span>
-                <i data-lucide="inbox" class="w-4 h-4 text-sky-400"></i>
+                <i data-lucide="send" class="w-4 h-4 text-sky-400"></i>
               </div>
-              <div class="text-2xl font-extrabold text-white">${queued.length}</div>
-              <p class="text-xs text-slate-400">Tailored pitches ready to send</p>
-            </div>
+              <p class="text-2xl font-extrabold text-white">${queuedGigs.length}</p>
+              <p class="text-xs text-sky-300">Ready for 1-click send →</p>
+            </button>
 
-            <div onclick="setView('crm')" class="p-5 rounded-2xl bg-cinema-surface hover:bg-cinema-elevated border border-cinema-border cursor-pointer transition space-y-2">
+            <button onclick="navigateTo('crm')" class="p-5 rounded-2xl bg-cinema-surface hover:bg-cinema-elevated border border-cinema-border text-left space-y-2 transition">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-medium text-slate-400">Active Replies</span>
-                <i data-lucide="message-square-dot" class="w-4 h-4 text-emerald-400"></i>
+                <i data-lucide="message-square" class="w-4 h-4 text-emerald-400"></i>
               </div>
-              <div class="text-2xl font-extrabold text-white">${replies.length}</div>
-              <p class="text-xs text-emerald-400">${replies.length > 0 ? 'Follow-up recommended' : 'All caught up'}</p>
-            </div>
+              <p class="text-2xl font-extrabold text-white">${repliedGigs.length}</p>
+              <p class="text-xs text-emerald-300">Producers waiting for reply →</p>
+            </button>
 
-            <div onclick="setView('calendar')" class="p-5 rounded-2xl bg-cinema-surface hover:bg-cinema-elevated border border-cinema-border cursor-pointer transition space-y-2">
+            <button onclick="navigateTo('calendar')" class="p-5 rounded-2xl bg-cinema-surface hover:bg-cinema-elevated border border-cinema-border text-left space-y-2 transition">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-medium text-slate-400">Upcoming Shoots</span>
                 <i data-lucide="calendar-check" class="w-4 h-4 text-purple-400"></i>
               </div>
-              <div class="text-2xl font-extrabold text-white">${bookedEvents.length}</div>
-              <p class="text-xs text-slate-400">Conflict protection active</p>
-            </div>
+              <p class="text-2xl font-extrabold text-white">${upcomingBooked.length}</p>
+              <p class="text-xs text-slate-400">Calendar conflict shield ON</p>
+            </button>
           </div>
 
-          <!-- Two-column lower section -->
+          <!-- Autopilot Mode & Activity Feed -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- Automation Mode Control -->
             <div class="p-5 rounded-2xl bg-cinema-surface border border-cinema-border space-y-4">
               <h3 class="font-bold text-white text-sm flex items-center gap-2">
                 <i data-lucide="cpu" class="w-4 h-4 text-amber-400"></i> Autopilot Mode
               </h3>
-              <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-cinema-bg border border-cinema-border">
-                <button onclick="setAutomationMode('review')" class="py-2 rounded-lg text-xs font-semibold transition ${
-                  state.preferences.automationMode === 'review' ? 'bg-amber-400 text-slate-950' : 'text-slate-400 hover:text-white'
-                }">Review & Approve</button>
-                <button onclick="setAutomationMode('auto')" class="py-2 rounded-lg text-xs font-semibold transition ${
-                  state.preferences.automationMode === 'auto' ? 'bg-emerald-400 text-slate-950' : 'text-slate-400 hover:text-white'
-                }">Full Auto-Apply</button>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="setAutomationMode('review')" class="p-3 rounded-xl border text-left transition ${
+                  state.preferences.automationMode === 'review'
+                    ? 'bg-amber-400/15 border-amber-400 text-white'
+                    : 'bg-cinema-bg border-cinema-border text-slate-400 hover:text-slate-200'
+                }">
+                  <p class="text-xs font-bold">Review & Approve</p>
+                  <p class="text-[11px] text-slate-400 mt-0.5">Queue pitches first</p>
+                </button>
+                <button onclick="setAutomationMode('auto')" class="p-3 rounded-xl border text-left transition ${
+                  state.preferences.automationMode === 'auto'
+                    ? 'bg-emerald-500/15 border-emerald-400 text-white'
+                    : 'bg-cinema-bg border-cinema-border text-slate-400 hover:text-slate-200'
+                }">
+                  <p class="text-xs font-bold">Full Auto-Apply</p>
+                  <p class="text-[11px] text-slate-400 mt-0.5">Send top matches</p>
+                </button>
               </div>
-              <p class="text-xs text-slate-400 leading-relaxed">
-                ${state.preferences.automationMode === 'auto'
-                  ? 'SetPilot will submit tailored pitches immediately when you click Apply or run a batch, while still blocking red flags and double-bookings.'
-                  : 'Every matched gig goes to your Approval Queue so you can review or tweak the AI pitch before it goes out.'}
-              </p>
-              <button onclick="runAutoApplyBatch()" class="w-full py-2.5 rounded-xl bg-cinema-elevated hover:bg-slate-800 border border-cinema-border text-xs font-semibold text-white flex items-center justify-center gap-2 transition">
-                <i data-lucide="zap" class="w-4 h-4 text-emerald-400"></i> Run Auto-Apply Batch
+              <button onclick="runAutoApplyBatch()" class="w-full py-2.5 rounded-xl bg-cinema-elevated hover:bg-slate-800 border border-cinema-border text-xs font-semibold text-emerald-300 flex items-center justify-center gap-2 transition">
+                <i data-lucide="zap" class="w-4 h-4"></i> Run Auto-Apply Batch Now
               </button>
             </div>
 
-            <!-- Recent Pipeline Activity -->
-            <div class="lg:col-span-2 p-5 rounded-2xl bg-cinema-surface border border-cinema-border space-y-4">
-              <div class="flex items-center justify-between">
-                <h3 class="font-bold text-white text-sm flex items-center gap-2">
-                  <i data-lucide="activity" class="w-4 h-4 text-sky-400"></i> Recent Pipeline Activity
-                </h3>
-                <button onclick="setView('crm')" class="text-xs text-amber-400 hover:underline">View Pipeline</button>
-              </div>
+            <div class="lg:col-span-2 p-5 rounded-2xl bg-cinema-surface border border-cinema-border space-y-3">
+              <h3 class="font-bold text-white text-sm flex items-center gap-2">
+                <i data-lucide="activity" class="w-4 h-4 text-sky-400"></i> Recent Autopilot Activity
+              </h3>
               <div class="space-y-2.5">
                 ${state.activityLog.slice(0, 5).map(act => `
-                  <div class="flex items-start justify-between gap-3 p-3 rounded-xl bg-cinema-bg/70 border border-cinema-border/60">
+                  <div class="flex items-start justify-between gap-3 p-3 rounded-xl bg-cinema-bg border border-cinema-border/60">
                     <p class="text-xs text-slate-200 leading-relaxed">${act.text}</p>
                     <span class="text-[11px] text-slate-500 shrink-0">${act.time}</span>
                   </div>
@@ -1382,14 +1595,13 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
       `;
     }
 
-    function setAutomationMode(mode) {
-      state.preferences.automationMode = mode;
+    // ==================== VIEW 2: GIG FEED ====================
+    function updateFeedFilter(key, val) {
+      state.filtersUI[key] = val;
       saveState();
       render();
-      showToast(`Switched to ${mode === 'auto' ? 'Full Auto-Apply' : 'Review & Approve'} mode.`, 'info');
     }
 
-    // ==================== VIEW 2: GIG FEED ====================
     function renderGigFeed() {
       const f = state.filtersUI;
       const gigsWithAnalysis = state.gigs
@@ -1398,10 +1610,11 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
         .filter(({ gig, analysis }) => {
           if (f.region !== 'All' && gig.region !== f.region) return false;
           if (f.projectType !== 'All' && gig.projectType !== f.projectType) return false;
+          if (f.source && f.source !== 'All' && gig.source !== f.source) return false;
           if (f.hideRedFlags && analysis.hasRedFlag) return false;
           if (f.search) {
             const q = f.search.toLowerCase();
-            const hay = `${gig.title} ${gig.company} ${gig.city} ${gig.role} ${gig.description}`.toLowerCase();
+            const hay = `${gig.title} ${gig.company} ${gig.city} ${gig.role} ${gig.source || ''} ${gig.description}`.toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -1414,7 +1627,7 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
           <div class="p-4 rounded-2xl bg-cinema-surface border border-cinema-border flex flex-col lg:flex-row gap-3">
             <div class="relative flex-1">
               <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-              <input type="text" value="${f.search}" oninput="updateFeedFilter('search', this.value)" placeholder="Search LA, Bay Area, FX6, Drone, Commercial..." class="w-full bg-cinema-bg border border-cinema-border rounded-xl pl-10 pr-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+              <input type="text" value="${f.search}" oninput="updateFeedFilter('search', this.value)" placeholder="Search LA, Bay Area, FX6, Staff Me Up, Drone..." class="w-full bg-cinema-bg border border-cinema-border rounded-xl pl-10 pr-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
             </div>
             <div class="flex flex-wrap sm:flex-nowrap gap-2.5">
               <select onchange="updateFeedFilter('region', this.value)" class="bg-cinema-bg border border-cinema-border rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-400">
@@ -1425,6 +1638,10 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
                 <option value="All">All Project Types</option>
                 ${PROJECT_TYPES.map(t => `<option value="${t}" ${f.projectType === t ? 'selected' : ''}>${t}</option>`).join('')}
               </select>
+              <select onchange="updateFeedFilter('source', this.value)" class="bg-cinema-bg border border-cinema-border rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-400">
+                <option value="All">All Sources</option>
+                ${JOB_SOURCES.map(s => `<option value="${s.name}" ${f.source === s.name ? 'selected' : ''}>${s.name}</option>`).join('')}
+              </select>
               <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-cinema-bg border border-cinema-border text-xs text-slate-300 cursor-pointer select-none">
                 <input type="checkbox" ${f.hideRedFlags ? 'checked' : ''} onchange="updateFeedFilter('hideRedFlags', this.checked)" class="rounded accent-amber-400" />
                 Hide Red Flags
@@ -1432,77 +1649,71 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
             </div>
           </div>
 
-          <!-- Results Count -->
-          <div class="flex items-center justify-between text-xs text-slate-400 px-1">
-            <span>Showing <strong class="text-white">${gigsWithAnalysis.length}</strong> California gigs matched to your gear & schedule</span>
-            <span>Pay floor: <strong class="text-amber-400">$${state.preferences.minPayFloor}/day</strong></span>
-          </div>
+          <p class="text-xs text-slate-400">Showing <strong class="text-white">${gigsWithAnalysis.length}</strong> California film gigs ranked by your gear, rate, and schedule.</p>
 
           <!-- Gig Cards -->
-          <div class="grid grid-cols-1 gap-4">
+          <div class="space-y-4">
             ${gigsWithAnalysis.length === 0 ? `
               <div class="p-10 rounded-2xl bg-cinema-surface border border-cinema-border text-center space-y-2">
-                <i data-lucide="film" class="w-8 h-8 text-slate-600 mx-auto"></i>
-                <p class="text-sm font-semibold text-white">No gigs match your current filters</p>
-                <p class="text-xs text-slate-400">Try clearing filters or click "Scan CA Gigs" in the header.</p>
+                <p class="text-sm font-semibold text-white">No gigs match your current filters.</p>
+                <p class="text-xs text-slate-400">Try clearing your search or clicking "Scan CA Gigs" in the header.</p>
               </div>
             ` : gigsWithAnalysis.map(({ gig, analysis }) => {
-              const scoreColor = analysis.score >= 80 ? 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30'
-                : analysis.score >= 55 ? 'text-amber-400 bg-amber-500/15 border-amber-500/30'
-                : 'text-rose-400 bg-rose-500/15 border-rose-500/30';
+              const scoreColor = analysis.score >= 80
+                ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                : analysis.score >= 55
+                  ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                  : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
 
               return `
-                <div class="p-5 rounded-2xl bg-cinema-surface border ${analysis.hasRedFlag ? 'border-rose-500/30' : 'border-cinema-border'} hover:border-slate-600 transition space-y-4">
+                <div class="p-5 rounded-2xl bg-cinema-surface border ${analysis.hasRedFlag ? 'border-rose-500/30' : 'border-cinema-border'} space-y-4 hover:border-slate-600 transition">
                   <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                    <div class="space-y-1.5">
+                    <div class="space-y-2">
                       <div class="flex flex-wrap items-center gap-2">
                         ${gig.urgent ? `<span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-amber-400 text-slate-950">Urgent</span>` : ''}
                         <span class="px-2.5 py-0.5 text-[11px] font-medium rounded-full bg-slate-800 text-slate-300">${gig.projectType}</span>
                         <span class="px-2.5 py-0.5 text-[11px] font-medium rounded-full bg-slate-800 text-sky-300">${gig.role}</span>
+                        ${renderSourceBadge(gig)}
                         ${analysis.flags.map(fl => `
                           <span class="inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">
                             <i data-lucide="alert-triangle" class="w-3 h-3"></i> ${fl.label}
                           </span>
                         `).join('')}
                       </div>
-                      <h3 class="text-base font-bold text-white">${gig.title}</h3>
-                      <p class="text-xs text-slate-400">${gig.company} • ${gig.city} (${gig.region}) • Shoot: <strong class="text-slate-200">${formatDateShort(gig.date)}</strong></p>
+                      <h4 class="text-base font-bold text-white">${gig.title}</h4>
+                      <p class="text-xs text-slate-400">${gig.company} • ${gig.city} • Shoot: <strong class="text-slate-200">${formatDateShort(gig.date)}</strong></p>
                     </div>
 
                     <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
-                      <div class="px-3 py-1 rounded-xl border text-xs font-extrabold ${scoreColor}">
-                        ${analysis.score}% Match
-                      </div>
-                      <div class="text-sm font-bold ${gig.payRate === 0 ? 'text-rose-400' : 'text-white'}">
-                        ${gig.payRate === 0 ? 'Unpaid' : `$${gig.payRate}/day`}
-                      </div>
+                      <span class="px-3 py-1 rounded-full border text-xs font-bold ${scoreColor}">${analysis.score}% Match</span>
+                      <span class="text-lg font-extrabold ${gig.payRate === 0 ? 'text-rose-400' : 'text-white'}">${gig.payRate === 0 ? 'Unpaid' : `$${gig.payRate}`}<span class="text-xs font-normal text-slate-400">${gig.payRate > 0 ? '/day' : ''}</span></span>
                     </div>
                   </div>
 
                   <p class="text-xs text-slate-300 leading-relaxed">${gig.description}</p>
 
-                  <!-- Required Gear Pills & Action -->
-                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-cinema-border/70">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-cinema-border/60">
                     <div class="flex flex-wrap items-center gap-1.5">
                       <span class="text-[11px] text-slate-500 mr-1">Gear:</span>
-                      ${gig.requiredGear.map(gItem => {
+                      ${(gig.requiredGear || []).map(gItem => {
                         const owned = analysis.matchedGear.includes(gItem);
-                        return `<span class="px-2 py-0.5 text-[11px] rounded-lg border ${owned ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-slate-800/80 border-slate-700 text-slate-400'}">${owned ? '✓ ' : ''}${gItem}</span>`;
+                        return `<span class="px-2 py-0.5 rounded-lg text-[11px] ${owned ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-cinema-bg text-slate-400 border border-cinema-border'}">${owned ? '✓ ' : ''}${gItem}</span>`;
                       }).join('')}
                     </div>
 
                     <div class="flex items-center gap-2 shrink-0">
+                      ${gig.sourceUrl ? `
+                        <a href="${gig.sourceUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-cinema-bg hover:bg-slate-800 border border-cinema-border text-xs font-medium text-slate-300 hover:text-white transition">
+                          View Listing <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </a>
+                      ` : ''}
                       ${gig.status === 'Queued' ? `
-                        <button onclick="setView('queue')" class="px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/30 text-sky-300 text-xs font-semibold transition">
+                        <button onclick="navigateTo('queue')" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 text-xs font-semibold transition">
                           In Approval Queue →
                         </button>
                       ` : `
-                        <button onclick="queueOrApplyGig('${gig.id}')" class="px-4 py-2 rounded-xl ${
-                          state.preferences.automationMode === 'auto'
-                            ? 'bg-emerald-400 hover:bg-emerald-300 text-slate-950'
-                            : 'bg-amber-400 hover:bg-amber-300 text-slate-950'
-                        } text-xs font-bold transition">
-                          ${state.preferences.automationMode === 'auto' ? 'Apply Now' : 'Queue Pitch'}
+                        <button onclick="queueOrApplyGig('${gig.id}')" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition">
+                          ${state.preferences.automationMode === 'auto' ? 'Auto-Apply Now' : 'Queue Tailored Pitch'}
                         </button>
                       `}
                     </div>
@@ -1515,73 +1726,70 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
       `;
     }
 
-    function updateFeedFilter(key, val) {
-      state.filtersUI[key] = val;
-      render();
-    }
-
     // ==================== VIEW 3: APPROVAL QUEUE ====================
     function renderApprovalQueue() {
       const queued = state.gigs.filter(g => g.status === 'Queued');
 
+      if (queued.length === 0) {
+        return `
+          <div class="p-12 rounded-2xl bg-cinema-surface border border-cinema-border text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center mx-auto">
+              <i data-lucide="check-circle-2" class="w-6 h-6 text-amber-400"></i>
+            </div>
+            <h3 class="text-base font-bold text-white">Approval Queue is Clear</h3>
+            <p class="text-xs text-slate-400 max-w-md mx-auto">Head to the California Gig Feed to queue tailored pitches, or enable Full Auto-Apply to send top matches automatically.</p>
+            <button onclick="navigateTo('feed')" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition">
+              Browse CA Gig Feed
+            </button>
+          </div>
+        `;
+      }
+
       return `
         <div class="space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h3 class="text-base font-bold text-white">Review & Approve Pitches (${queued.length})</h3>
-              <p class="text-xs text-slate-400">Tailored in your <strong class="text-amber-300">${state.profile.tone}</strong> voice with your best-fit reel attached.</p>
-            </div>
-            <span class="text-xs text-slate-400">Daily Limit: <strong class="text-white">${state.dailyAppsCount} / ${state.preferences.dailyLimit}</strong></span>
+            <p class="text-xs text-slate-400"><strong class="text-white">${queued.length}</strong> tailored application${queued.length > 1 ? 's' : ''} ready for your approval. Voice: <strong class="text-amber-300">${state.profile.tone}</strong></p>
+            <span class="text-xs text-slate-400">Daily Cap Remaining: <strong class="text-white">${Math.max(0, state.preferences.dailyLimit - state.dailyAppsCount)}</strong></span>
           </div>
 
-          ${queued.length === 0 ? `
-            <div class="p-12 rounded-2xl bg-cinema-surface border border-cinema-border text-center space-y-3">
-              <i data-lucide="check-circle-2" class="w-10 h-10 text-emerald-400 mx-auto"></i>
-              <h4 class="font-bold text-white">Approval Queue is Clear</h4>
-              <p class="text-xs text-slate-400 max-w-sm mx-auto">Head over to the Gig Feed to queue new California shoots for review.</p>
-              <button onclick="setView('feed')" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition">Browse Gig Feed</button>
-            </div>
-          ` : queued.map(gig => {
+          ${queued.map(gig => {
             const analysis = analyzeGig(gig);
-            if (!gig.pitch) gig.pitch = generateTemplatePitch(gig);
-            const bestReel = getBestReelForGig(gig);
-
+            const reel = getBestReelForGig(gig);
+            const pitchText = gig.pitch || generateTemplatePitch(gig);
             return `
               <div class="p-5 rounded-2xl bg-cinema-surface border border-cinema-border space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                       <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${analysis.score}% Match</span>
+                      ${renderSourceBadge(gig)}
                       <span class="text-xs text-slate-400">${gig.city} • ${formatDateShort(gig.date)} • <strong class="text-white">$${gig.payRate}/day</strong></span>
                     </div>
                     <h4 class="text-base font-bold text-white mt-1.5">${gig.title}</h4>
-                    <p class="text-xs text-slate-400">${gig.company} • Role: ${gig.role}</p>
+                    <p class="text-xs text-slate-400">${gig.company} • Attached Reel: <a href="${reel}" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">${reel}</a></p>
                   </div>
-                  <button id="regen-btn-${gig.id}" onclick="regeneratePitchForGig('${gig.id}')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cinema-elevated hover:bg-slate-800 border border-cinema-border text-xs font-medium text-amber-300 transition shrink-0">
+                  <button id="regen-btn-${gig.id}" onclick="regeneratePitchForGig('${gig.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cinema-bg hover:bg-slate-800 border border-cinema-border text-xs font-medium text-amber-300 shrink-0 transition">
                     <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Regenerate Pitch
                   </button>
                 </div>
 
-                <!-- Auto-selected Reel -->
-                <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-cinema-bg border border-cinema-border text-xs">
-                  <i data-lucide="link" class="w-3.5 h-3.5 text-sky-400 shrink-0"></i>
-                  <span class="text-slate-400">Auto-Attached (${gig.projectType} Reel):</span>
-                  <span class="text-sky-300 truncate font-medium">${bestReel}</span>
-                </div>
+                <textarea id="pitch-text-${gig.id}" rows="6" onchange="updatePitchDraft('${gig.id}', this.value)" class="w-full bg-cinema-bg border border-cinema-border rounded-xl p-3.5 text-xs text-slate-200 leading-relaxed focus:outline-none focus:border-amber-400">${pitchText}</textarea>
 
-                <!-- Editable Cover Message -->
-                <div>
-                  <label class="block text-[11px] font-medium text-slate-400 mb-1.5">Personalized Cover Message (Editable)</label>
-                  <textarea id="pitch-text-${gig.id}" rows="6" oninput="updatePitchDraft('${gig.id}', this.value)" class="w-full bg-cinema-bg border border-cinema-border rounded-xl p-3.5 text-xs text-slate-100 leading-relaxed focus:outline-none focus:border-amber-400">${gig.pitch}</textarea>
-                </div>
-
-                <div class="flex items-center justify-end gap-2.5 pt-1">
-                  <button onclick="skipQueuedGig('${gig.id}')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">
-                    Skip
+                <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+                  <button onclick="copyPitchOnly('${gig.id}')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cinema-bg hover:bg-slate-800 border border-cinema-border text-slate-300 text-xs font-medium transition">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Pitch
                   </button>
-                  <button onclick="approveAndSendPitch('${gig.id}')" class="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-bold inline-flex items-center gap-1.5 transition">
-                    <i data-lucide="send" class="w-3.5 h-3.5"></i> Approve & Send
-                  </button>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="skipQueuedGig('${gig.id}')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">
+                      Skip
+                    </button>
+                    <button onclick="emailPitchForGig('${gig.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 text-xs font-semibold transition">
+                      <i data-lucide="mail" class="w-3.5 h-3.5"></i> Email Pitch
+                    </button>
+                    <button onclick="approveAndSendPitch('${gig.id}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">
+                      <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Copy & Open ${gig.source || 'Listing'}
+                    </button>
+                  </div>
                 </div>
               </div>
             `;
@@ -1590,52 +1798,46 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
       `;
     }
 
-    function updatePitchDraft(gigId, val) {
-      const gig = state.gigs.find(g => g.id === gigId);
-      if (gig) {
-        gig.pitch = val;
-        saveState();
-      }
-    }
-
     // ==================== VIEW 4: BOOKINGS & CRM ====================
     function renderCRM() {
       const tracked = state.gigs.filter(g => g.status !== 'New');
-      const filtered = state.crmFilterStage === 'All' ? tracked : tracked.filter(g => g.status === state.crmFilterStage);
+      const filtered = state.crmFilterStage === 'All'
+        ? tracked
+        : tracked.filter(g => g.status === state.crmFilterStage);
 
       return `
         <div class="space-y-5">
           <!-- Stage Filter Tabs -->
           <div class="flex flex-wrap gap-2">
-            ${['All', ...PIPELINE_STAGES].map(stage => {
-              const count = stage === 'All' ? tracked.length : tracked.filter(g => g.status === stage).length;
-              const active = state.crmFilterStage === stage;
+            ${['All', ...PIPELINE_STAGES].map(st => {
+              const count = st === 'All' ? tracked.length : tracked.filter(g => g.status === st).length;
+              const active = state.crmFilterStage === st;
               return `
-                <button onclick="setCRMFilter('${stage}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
+                <button onclick="setCRMFilter('${st}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
                   active
                     ? 'bg-amber-400 text-slate-950 border-amber-400'
-                    : 'bg-cinema-surface text-slate-300 border-cinema-border hover:bg-cinema-elevated'
+                    : 'bg-cinema-surface text-slate-300 border-cinema-border hover:border-slate-500'
                 }">
-                  ${stage} <span class="opacity-75 ml-1">(${count})</span>
+                  ${st} <span class="ml-1 opacity-75">(${count})</span>
                 </button>
               `;
             }).join('')}
           </div>
 
-          <!-- CRM Cards -->
           <div class="space-y-3">
             ${filtered.length === 0 ? `
               <div class="p-10 rounded-2xl bg-cinema-surface border border-cinema-border text-center text-xs text-slate-400">
-                No gigs in this stage yet.
+                No gigs in the "${state.crmFilterStage}" stage yet.
               </div>
             ` : filtered.map(gig => {
               const needsFollowUp = gig.status === 'Applied' && gig.appliedAt && gig.appliedAt <= offsetDate(-2);
               return `
-                <div class="p-5 rounded-2xl bg-cinema-surface border border-cinema-border space-y-3">
+                <div class="p-4 sm:p-5 rounded-2xl bg-cinema-surface border border-cinema-border space-y-3">
                   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                       <div class="flex flex-wrap items-center gap-2">
                         <h4 class="font-bold text-white text-sm">${gig.title}</h4>
+                        ${renderSourceBadge(gig)}
                         ${needsFollowUp ? `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">Follow-up Due</span>` : ''}
                       </div>
                       <p class="text-xs text-slate-400 mt-0.5">${gig.company} • ${gig.city} • Shoot: ${formatDateShort(gig.date)} • $${gig.payRate}/day</p>
@@ -2090,6 +2292,7 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
     // Initialize on load
     window.addEventListener('DOMContentLoaded', () => {
       render();
+      updateExtensionBadgeUI();
     });
   </script>
 </body>
