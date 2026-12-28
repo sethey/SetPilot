@@ -141,10 +141,10 @@
           <span class="hidden sm:inline">Add Direct Gig</span>
         </button>
 
-        <!-- Unlimited Scan Button -->
-        <button onclick="scanForNewGigs(5)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cinema-surface hover:bg-cinema-elevated border border-cinema-border text-xs font-medium text-slate-200 transition" title="Scan for more California gigs (unlimited)">
-          <i data-lucide="radar" class="w-4 h-4 text-amber-400"></i>
-          <span class="hidden sm:inline">Scan +5 Gigs</span>
+        <!-- Sync Live Direct Feed Button -->
+        <button onclick="syncLiveFeedFromRepo(false)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cinema-surface hover:bg-cinema-elevated border border-cinema-border text-xs font-medium text-slate-200 transition" title="Sync real direct California gigs from gigs.json">
+          <i data-lucide="refresh-cw" class="w-4 h-4 text-emerald-400"></i>
+          <span class="hidden sm:inline">Sync Live Feed</span>
         </button>
 
         <!-- Settings Button -->
@@ -953,7 +953,8 @@
           region: 'All',
           projectType: 'All',
           source: 'All',
-          hideRedFlags: false
+          hideRedFlags: false,
+          directOnly: true
         },
         crmFilterStage: 'All',
         profile: {
@@ -1013,9 +1014,10 @@
         if (!raw) return getDefaultState();
         const parsed = JSON.parse(raw);
         if (!parsed.filtersUI) {
-          parsed.filtersUI = { search: '', region: 'All', projectType: 'All', source: 'All', hideRedFlags: false };
-        } else if (!parsed.filtersUI.source) {
-          parsed.filtersUI.source = 'All';
+          parsed.filtersUI = { search: '', region: 'All', projectType: 'All', source: 'All', hideRedFlags: false, directOnly: true };
+        } else {
+          if (!parsed.filtersUI.source) parsed.filtersUI.source = 'All';
+          if (typeof parsed.filtersUI.directOnly !== 'boolean') parsed.filtersUI.directOnly = false;
         }
         // Upgrade older generic homepage URLs to targeted live search URLs
         if (Array.isArray(parsed.gigs)) {
@@ -1745,6 +1747,11 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
           return;
         }
 
+        // Automatically clear untouched demo/search-link gigs once live direct gigs are present
+        const beforePrune = state.gigs.length;
+        state.gigs = state.gigs.filter(g => g.isDirectLink || g.status !== 'New');
+        const prunedDemo = beforePrune - state.gigs.length;
+
         const existingIds = new Set(state.gigs.map(g => g.id));
         const existingUrls = new Set(state.gigs.filter(g => g.isDirectLink && g.sourceUrl).map(g => g.sourceUrl));
         let added = 0;
@@ -1763,11 +1770,16 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
 
         state.lastLiveSync = data.updatedAt || new Date().toISOString();
 
-        if (added > 0) {
-          logActivity(`Auto-synced ${added} live direct California gig${added > 1 ? 's' : ''} from GitHub Actions.`);
+        if (added > 0 || prunedDemo > 0) {
+          if (added > 0) logActivity(`Auto-synced ${added} live direct California gig${added > 1 ? 's' : ''} from GitHub Actions.`);
           saveState();
           render();
-          showToast(`Synced ${added} new live direct CA gig${added > 1 ? 's' : ''}!`, 'success');
+          showToast(
+            added > 0
+              ? `Synced ${added} live direct CA gig${added > 1 ? 's' : ''}!`
+              : `Cleared ${prunedDemo} demo cards — showing live direct listings.`,
+            'success'
+          );
         } else if (!silent) {
           showToast('Live feed is already up to date.', 'info');
         }
@@ -1985,6 +1997,7 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
         .filter(g => g.status === 'New' || g.status === 'Queued')
         .map(g => ({ gig: g, analysis: analyzeGig(g) }))
         .filter(({ gig, analysis }) => {
+          if (f.directOnly && !gig.isDirectLink) return false;
           if (f.region !== 'All' && gig.region !== f.region) return false;
           if (f.projectType !== 'All' && gig.projectType !== f.projectType) return false;
           if (f.source && f.source !== 'All' && gig.source !== f.source) return false;
@@ -2015,10 +2028,10 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
                 <option value="All">All Project Types</option>
                 ${PROJECT_TYPES.map(t => `<option value="${t}" ${f.projectType === t ? 'selected' : ''}>${t}</option>`).join('')}
               </select>
-              <select onchange="updateFeedFilter('source', this.value)" class="bg-cinema-bg border border-cinema-border rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-400">
-                <option value="All">All Sources</option>
-                ${JOB_SOURCES.map(s => `<option value="${s.name}" ${f.source === s.name ? 'selected' : ''}>${s.name}</option>`).join('')}
-              </select>
+              <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-cinema-bg border border-cinema-border text-xs text-emerald-300 cursor-pointer select-none">
+                <input type="checkbox" ${f.directOnly ? 'checked' : ''} onchange="updateFeedFilter('directOnly', this.checked)" class="rounded accent-emerald-400" />
+                Direct Links Only
+              </label>
               <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-cinema-bg border border-cinema-border text-xs text-slate-300 cursor-pointer select-none">
                 <input type="checkbox" ${f.hideRedFlags ? 'checked' : ''} onchange="updateFeedFilter('hideRedFlags', this.checked)" class="rounded accent-amber-400" />
                 Hide Red Flags
