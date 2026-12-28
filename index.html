@@ -1201,8 +1201,41 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
       if (event.data.type === 'SETPILOT_EXTENSION_READY') {
         document.documentElement.dataset.setpilotExtension = 'active';
         updateExtensionBadgeUI();
+        window.postMessage({ type: 'SETPILOT_REQUEST_CAPTURED_GIGS' }, '*');
+      } else if (event.data.type === 'SETPILOT_IMPORT_CAPTURED_GIGS' && Array.isArray(event.data.gigs)) {
+        importCapturedGigsFromExtension(event.data.gigs);
       }
     });
+
+    function importCapturedGigsFromExtension(capturedList) {
+      const existingUrls = new Set(state.gigs.filter(g => g.sourceUrl).map(g => g.sourceUrl));
+      const importedIds = [];
+      let added = 0;
+
+      for (const gig of capturedList) {
+        if (!gig || !gig.sourceUrl) continue;
+        importedIds.push(gig.id);
+        if (existingUrls.has(gig.sourceUrl)) continue;
+        state.gigs.unshift({
+          ...gig,
+          isDirectLink: true,
+          status: 'New'
+        });
+        existingUrls.add(gig.sourceUrl);
+        added++;
+      }
+
+      if (importedIds.length > 0) {
+        window.postMessage({ type: 'SETPILOT_CAPTURED_ACK', ids: importedIds }, '*');
+      }
+
+      if (added > 0) {
+        logActivity(`Captured ${added} direct listing${added > 1 ? 's' : ''} via SetPilot Chrome Extension.`);
+        saveState();
+        render();
+        showToast(`Captured ${added} direct gig${added > 1 ? 's' : ''} from Chrome Extension!`, 'success');
+      }
+    }
 
     function emailPitchForGig(gigId) {
       const gig = state.gigs.find(g => g.id === gigId);
@@ -2357,6 +2390,7 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
       render();
       updateExtensionBadgeUI();
       syncLiveFeedFromRepo(true);
+      window.postMessage({ type: 'SETPILOT_REQUEST_CAPTURED_GIGS' }, '*');
     });
   </script>
 </body>
