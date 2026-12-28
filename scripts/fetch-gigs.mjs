@@ -17,12 +17,13 @@ import path from 'node:path';
 const OUTPUT_FILE = path.resolve(process.cwd(), 'gigs.json');
 const MAX_STORED_GIGS = 150;
 
-// Targeted California film & video crew search queries
+// Clean California film & video crew search queries (no boolean OR, which JSearch often rejects)
 const JSEARCH_QUERIES = [
-  'videographer OR camera operator in Los Angeles, CA',
-  'videographer OR camera operator in San Francisco, CA',
-  'drone pilot OR video editor in San Diego, CA',
-  'film production crew OR DP in California'
+  'videographer in Los Angeles, CA',
+  'camera operator in Los Angeles, CA',
+  'videographer in San Francisco, CA',
+  'video editor in San Diego, CA',
+  'film production in California'
 ];
 
 // ==================== PARSERS & NORMALIZERS ====================
@@ -135,7 +136,7 @@ function makeStableId(url, title) {
 async function fetchFromJSearch(apiKey) {
   const collected = [];
   for (const query of JSEARCH_QUERIES) {
-    const endpoint = `https://jsearch.p.rapidapi.com/search?query=${encodeURIComponent(query)}&page=1&num_pages=1&date_posted=week`;
+    const endpoint = `https://jsearch.p.rapidapi.com/search?query=${encodeURIComponent(query)}&page=1&num_pages=1&country=us&date_posted=month`;
     try {
       const res = await fetch(endpoint, {
         headers: {
@@ -145,12 +146,14 @@ async function fetchFromJSearch(apiKey) {
       });
 
       if (!res.ok) {
-        console.warn(`[JSearch] HTTP ${res.status} for query "${query}"`);
+        const errBody = await res.text().catch(() => '');
+        console.warn(`[JSearch] HTTP ${res.status} for "${query}" -> ${errBody.slice(0, 200)}`);
         continue;
       }
 
       const json = await res.json();
       const jobs = Array.isArray(json.data) ? json.data : [];
+      console.log(`[JSearch] "${query}" returned ${jobs.length} jobs.`);
 
       for (const job of jobs) {
         const directUrl = job.job_apply_link || job.job_google_link;
