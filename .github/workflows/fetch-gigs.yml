@@ -1,40 +1,40 @@
 name: SetPilot Fetch California Film Gigs
 
 on:
-schedule:
-- cron: '0 */6 * * *'
-workflow_dispatch:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
 
 permissions:
-contents: write
+  contents: write
 
 jobs:
-fetch-gigs:
-runs-on: ubuntu-latest
-steps:
-- name: Checkout repository
-uses: actions/checkout@v4
+  fetch-gigs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-  - name: Setup Node.js 20
-    uses: actions/setup-node@v4
-    with:
-      node-version: '20'
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
 
-  - name: Fetch live California film and video gigs
-    env:
-      RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
-      ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
-      ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
-    run: node scripts/fetch-gigs.mjs
+      - name: Fetch live California film and video gigs
+        env:
+          RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+        run: node scripts/fetch-gigs.mjs
 
-  - name: Commit updated gigs.json if changed
-    run: |
-      git config user.name "SetPilot Auto-Fetcher"
-      git config user.email "actions@github.com"
-      git add gigs.json
-      if git diff --staged --quiet; then
-        echo "No new gigs to commit."
-      else
-        git commit -m "Auto-update California film gigs"
-        git push
-      fi
+      - name: Commit updated gigs.json if changed
+        run: |
+          git config user.name "SetPilot Auto-Fetcher"
+          git config user.email "actions@github.com"
+          git add gigs.json
+          if git diff --staged --quiet; then
+            echo "No new gigs to commit."
+          else
+            git commit -m "Auto-update California film gigs"
+            git push
+          fi
