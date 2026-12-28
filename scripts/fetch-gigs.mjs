@@ -265,6 +265,14 @@ async function fetchFromJSearch(apiKey, logs) {
       const msg = `[JSearch] Error for "${query}": ${err.message}`;
       console.error(msg);
       logs.push(msg);
+    }
+  }
+  return collected;
+}
+
+async function fetchFromFreeFeeds(logs) {
+  const collected = [];
+
   // 1. Remotive public API (filtered strictly to real video production / editing roles)
   try {
     const res = await fetch('https://remotive.com/api/remote-jobs?search=video');
