@@ -133,7 +133,7 @@ function makeStableId(url, title) {
 
 // ==================== API FETCHERS ====================
 
-async function fetchFromJSearch(apiKey) {
+async function fetchFromJSearch(apiKey, logs) {
   const collected = [];
   for (const query of JSEARCH_QUERIES) {
     const endpoint = `https://jsearch.p.rapidapi.com/search?query=${encodeURIComponent(query)}&page=1&num_pages=1&country=us&date_posted=month`;
@@ -147,13 +147,18 @@ async function fetchFromJSearch(apiKey) {
 
       if (!res.ok) {
         const errBody = await res.text().catch(() => '');
-        console.warn(`[JSearch] HTTP ${res.status} for "${query}" -> ${errBody.slice(0, 200)}`);
+        const msg = `[JSearch] HTTP ${res.status} for "${query}" -> ${errBody.slice(0, 160)}`;
+        console.warn(msg);
+        logs.push(msg);
+        if (res.status === 401 || res.status === 403) break; // Stop repeating auth errors
         continue;
       }
 
       const json = await res.json();
       const jobs = Array.isArray(json.data) ? json.data : [];
-      console.log(`[JSearch] "${query}" returned ${jobs.length} jobs.`);
+      const okMsg = `[JSearch] "${query}" returned ${jobs.length} jobs.`;
+      console.log(okMsg);
+      logs.push(okMsg);
 
       for (const job of jobs) {
         const directUrl = job.job_apply_link || job.job_google_link;
@@ -198,9 +203,109 @@ async function fetchFromJSearch(apiKey) {
         });
       }
     } catch (err) {
-      console.error(`[JSearch] Error for query "${query}":`, err.message);
+      const msg = `[JSearch] Error for "${query}": ${err.message}`;
+      console.error(msg);
+      logs.push(msg);
     }
   }
+  return collected;
+}
+
+/**
+ * Free, zero-API-key live backup feeds (Remotive Video + The Muse California)
+ * so gigs.json always receives real, direct job listings even without RapidAPI.
+ */
+async function fetchFromFreeFeeds(logs) {
+  const collected = [];
+
+  // 1. Remotive public API (real remote video/editor/production jobs)
+  try {
+    const res = await fetch('https://remotive.com/api/remote-jobs?search=video');
+    if (res.ok) {
+      const json = await res.json();
+      const jobs = (json.jobs || []).slice(0, 15);
+      logs.push(`[Remotive] Returned ${jobs.length} video/production jobs.`);
+      for (const job of jobs) {
+        if (!job.url) continue;
+        const title = (job.title || 'Video Production Role').trim();
+        const plainDesc = (job.description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        collected.push({
+          id: makeStableId(job.url, title),
+          title,
+          company: (job.company_name || 'Production Team').trim(),
+          source: 'Remotive',
+          sourceUrl: job.url,
+          isDirectLink: true,
+          region: 'Los Angeles',
+          city: job.candidate_required_location || 'California / Remote',
+          projectType: detectProjectType(title, plainDesc),
+          role: detectRole(title, plainDesc),
+          payRate: estimateDayRate(0, 0, '', `${job.salary || ''} ${plainDesc}`),
+          payType: 'day',
+          date: formatFutureDate(Math.floor(Math.random() * 14) + 3),
+          urgent: /urgent|immediate|asap/i.test(`${title} ${plainDesc}`),
+          requiredGear: extractGear(plainDesc),
+          description: plainDesc.slice(0, 360) + (plainDesc.length > 360 ? '…' : ''),
+          suspicious: false,
+          status: 'New',
+          pitch: '',
+          notes: '',
+          appliedAt: null,
+          fetchedAt: new Date().toISOString()
+        });
+      }
+    } else {
+      logs.push(`[Remotive] HTTP ${res.status}`);
+    }
+  } catch (err) {
+    logs.push(`[Remotive] Error: ${err.message}`);
+  }
+
+  // 2. The Muse public API (California creative/media/production roles)
+  const museCities = ['Los Angeles, CA', 'San Francisco, CA', 'San Diego, CA'];
+  for (const loc of museCities) {
+    try {
+      const url = `https://www.themuse.com/api/public/jobs?location=${encodeURIComponent(loc)}&category=${encodeURIComponent('Videography')}&page=1`;
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const json = await res.json();
+      const jobs = (json.results || []).slice(0, 8);
+      logs.push(`[The Muse] "${loc}" returned ${jobs.length} videography jobs.`);
+      for (const job of jobs) {
+        const directUrl = job.refs?.landing_page;
+        if (!directUrl) continue;
+        const title = (job.name || 'California Video Role').trim();
+        const plainDesc = (job.contents || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        collected.push({
+          id: makeStableId(directUrl, title),
+          title,
+          company: (job.company?.name || 'California Studio').trim(),
+          source: 'The Muse',
+          sourceUrl: directUrl,
+          isDirectLink: true,
+          region: detectRegion(loc, 'CA', `${title} ${plainDesc}`),
+          city: loc,
+          projectType: detectProjectType(title, plainDesc),
+          role: detectRole(title, plainDesc),
+          payRate: estimateDayRate(0, 0, '', plainDesc),
+          payType: 'day',
+          date: formatFutureDate(Math.floor(Math.random() * 14) + 3),
+          urgent: /urgent|immediate|asap/i.test(`${title} ${plainDesc}`),
+          requiredGear: extractGear(plainDesc),
+          description: plainDesc.slice(0, 360) + (plainDesc.length > 360 ? '…' : ''),
+          suspicious: false,
+          status: 'New',
+          pitch: '',
+          notes: '',
+          appliedAt: null,
+          fetchedAt: new Date().toISOString()
+        });
+      }
+    } catch (err) {
+      logs.push(`[The Muse] Error (${loc}): ${err.message}`);
+    }
+  }
+
   return collected;
 }
 
@@ -275,11 +380,14 @@ async function main() {
   const adzunaId = process.env.ADZUNA_APP_ID?.trim();
   const adzunaKey = process.env.ADZUNA_APP_KEY?.trim();
 
+  const logs = [];
   let incoming = [];
 
   if (rapidKey) {
     console.log('Fetching live California film gigs via JSearch (RapidAPI)...');
-    incoming = incoming.concat(await fetchFromJSearch(rapidKey));
+    incoming = incoming.concat(await fetchFromJSearch(rapidKey, logs));
+  } else {
+    logs.push('[JSearch] Skipped — RAPIDAPI_KEY secret is empty.');
   }
 
   if (adzunaId && adzunaKey) {
@@ -287,12 +395,8 @@ async function main() {
     incoming = incoming.concat(await fetchFromAdzuna(adzunaId, adzunaKey));
   }
 
-  if (!rapidKey && !(adzunaId && adzunaKey)) {
-    console.log(
-      'No API secret configured yet. Add RAPIDAPI_KEY (or ADZUNA_APP_ID & ADZUNA_APP_KEY) in GitHub Repo Settings -> Secrets and variables -> Actions.'
-    );
-    return;
-  }
+  // Always supplement with free, zero-key live feeds
+  incoming = incoming.concat(await fetchFromFreeFeeds(logs));
 
   // Deduplicate by ID (newest first) and cap total stored gigs
   const seen = new Set();
@@ -308,6 +412,7 @@ async function main() {
     updatedAt: new Date().toISOString(),
     sourceCount: incoming.length,
     total: merged.length,
+    lastRunLog: logs,
     gigs: merged
   };
 
