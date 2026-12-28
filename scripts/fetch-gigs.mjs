@@ -131,6 +131,31 @@ function makeStableId(url, title) {
   return `live-${Math.abs(hash).toString(36)}`;
 }
 
+/**
+ * Extracts the best direct application URL from a JSearch job object,
+ * preferring direct employer/board links and rejecting generic Google search pages.
+ */
+function pickDirectApplyLink(job) {
+  const options = Array.isArray(job.apply_options) ? job.apply_options : [];
+  const isNotGoogleSearch = (u) => u && !/^https?:\/\/(www\.)?google\.com\/search/i.test(u);
+
+  const directOpt = options.find((o) => o?.is_direct && isNotGoogleSearch(o.apply_link));
+  if (directOpt) {
+    return { url: directOpt.apply_link, publisher: directOpt.publisher || job.job_publisher };
+  }
+
+  const anyOpt = options.find((o) => isNotGoogleSearch(o?.apply_link));
+  if (anyOpt) {
+    return { url: anyOpt.apply_link, publisher: anyOpt.publisher || job.job_publisher };
+  }
+
+  if (isNotGoogleSearch(job.job_apply_link)) {
+    return { url: job.job_apply_link, publisher: job.job_publisher };
+  }
+
+  return null;
+}
+
 // ==================== API FETCHERS ====================
 
 async function fetchFromJSearch(apiKey, logs) {
@@ -161,8 +186,9 @@ async function fetchFromJSearch(apiKey, logs) {
       logs.push(okMsg);
 
       for (const job of jobs) {
-        const directUrl = job.job_apply_link || job.job_google_link;
-        if (!directUrl) continue;
+        const picked = pickDirectApplyLink(job);
+        if (!picked?.url) continue;
+        const directUrl = picked.url;
 
         const title = (job.job_title || 'California Film Crew Gig').trim();
         const desc = (job.job_description || '').replace(/\s+/g, ' ').trim();
@@ -181,7 +207,7 @@ async function fetchFromJSearch(apiKey, logs) {
           id: makeStableId(directUrl, title),
           title,
           company: (job.employer_name || 'California Production').trim(),
-          source: (job.job_publisher || 'Direct Listing').trim(),
+          source: (picked.publisher || 'Direct Listing').trim(),
           sourceUrl: directUrl,
           isDirectLink: true,
           region,
