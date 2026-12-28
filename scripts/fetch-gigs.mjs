@@ -273,6 +273,169 @@ async function fetchFromJSearch(apiKey, logs) {
 }
 
 /**
+ * Optional fallback: fetches California videography/film gigs from Adzuna API
+ * when ADZUNA_APP_ID and ADZUNA_APP_KEY secrets are configured.
+ */
+async function fetchFromAdzuna(appId, appKey, logs) {
+  const queries = ['videographer', 'camera operator', 'video editor'];
+  const collected = [];
+  for (const what of queries) {
+    const endpoint = `https://api.adzuna.com/v1/api/jobs/us/search/1?app_id=${encodeURIComponent(appId)}&app_key=${encodeURIComponent(appKey)}&what=${encodeURIComponent(what)}&where=California&results_per_page=15`;
+    try {
+      const res = await fetch(endpoint);
+      if (!res.ok) {
+        logs.push(`[Adzuna] HTTP ${res.status} for "${what}"`);
+        continue;
+      }
+      const json = await res.json();
+      const results = Array.isArray(json.results) ? json.results : [];
+      logs.push(`[Adzuna] "${what}" returned ${results.length} jobs.`);
+      for (const job of results) {
+        const directUrl = job.redirect_url;
+        const title = (job.title || '').replace(/<[^>]+>/g, '').trim();
+        const desc = (job.description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!isDirectPostingUrl(directUrl) || !isVideographyOrFilmGig(title, desc)) continue;
+
+        const loc = job.location?.display_name || 'Los Angeles, CA';
+        collected.push({
+          id: makeStableId(directUrl, title),
+          title,
+          company: (job.company?.display_name || 'California Production').trim(),
+          source: 'Adzuna',
+          sourceUrl: directUrl,
+          isDirectLink: true,
+          region: detectRegion(loc, 'CA', `${title} ${desc}`),
+          city: loc,
+          projectType: detectProjectType(title, desc),
+          role: detectRole(title, desc),
+          payRate: estimateDayRate(job.salary_min, job.salary_max, 'YEAR', desc),
+          payType: 'day',
+          date: formatFutureDate(Math.floor(Math.random() * 14) + 2),
+          urgent: /urgent|immediate|asap/i.test(`${title} ${desc}`),
+          requiredGear: extractGear(desc),
+          description: desc.slice(0, 360) + (desc.length > 360 ? '…' : ''),
+          suspicious: false,
+          status: 'New',
+          pitch: '',
+          notes: '',
+          appliedAt: null,
+          fetchedAt: new Date().toISOString()
+        });
+      }
+    } catch (err) {
+      logs.push(`[Adzuna] Error for "${what}": ${err.message}`);
+    }
+  }
+  return collected;
+}
+
+/**
+ * Free, zero-API-key live backup feeds (The Muse California + Remotive Video)
+ * filtered strictly for genuine videography & film production roles.
+ */
+async function fetchFromFreeFeeds(logs) {
+  const collected = [];
+
+  // 1. The Muse — California Video / Creative Production listings
+  const museCities = ['Los Angeles, CA', 'San Francisco, CA', 'San Diego, CA'];
+  for (const city of museCities) {
+    try {
+      const url = `https://www.themuse.com/api/public/jobs?category=Videography&category=Design%20and%20UX&category=Creative&location=${encodeURIComponent(city)}&page=1`;
+      const res = await fetch(url);
+      if (!res.ok) {
+        logs.push(`[The Muse ${city}] HTTP ${res.status}`);
+        continue;
+      }
+      const json = await res.json();
+      const jobs = Array.isArray(json.results) ? json.results : [];
+      let kept = 0;
+      for (const job of jobs) {
+        const directUrl = job.refs?.landing_page;
+        const title = (job.name || '').trim();
+        const desc = decodeXml(job.contents || '');
+        if (!isDirectPostingUrl(directUrl) || !isVideographyOrFilmGig(title, desc)) continue;
+
+        kept++;
+        collected.push({
+          id: makeStableId(directUrl, title),
+          title,
+          company: (job.company?.name || 'California Studio').trim(),
+          source: 'The Muse',
+          sourceUrl: directUrl,
+          isDirectLink: true,
+          region: detectRegion(city, 'CA', `${title} ${desc}`),
+          city,
+          projectType: detectProjectType(title, desc),
+          role: detectRole(title, desc),
+          payRate: estimateDayRate(0, 0, '', desc),
+          payType: 'day',
+          date: formatFutureDate(Math.floor(Math.random() * 14) + 2),
+          urgent: /urgent|immediate|asap/i.test(`${title} ${desc}`),
+          requiredGear: extractGear(desc),
+          description: desc.slice(0, 360) + (desc.length > 360 ? '…' : ''),
+          suspicious: false,
+          status: 'New',
+          pitch: '',
+          notes: '',
+          appliedAt: null,
+          fetchedAt: new Date().toISOString()
+        });
+      }
+      logs.push(`[The Muse ${city}] Kept ${kept} videography/film gigs.`);
+    } catch (err) {
+      logs.push(`[The Muse ${city}] Error: ${err.message}`);
+    }
+  }
+
+  // 2. Remotive — Video Editing / Videography remote roles
+  try {
+    const res = await fetch('https://remotive.com/api/remote-jobs?search=video');
+    if (res.ok) {
+      const json = await res.json();
+      const jobs = Array.isArray(json.jobs) ? json.jobs : [];
+      let kept = 0;
+      for (const job of jobs) {
+        const directUrl = job.url;
+        const title = (job.title || '').trim();
+        const desc = decodeXml(job.description || '');
+        if (!isDirectPostingUrl(directUrl) || !isVideographyOrFilmGig(title, desc)) continue;
+
+        kept++;
+        collected.push({
+          id: makeStableId(directUrl, title),
+          title,
+          company: (job.company_name || 'Remote Production').trim(),
+          source: 'Remotive',
+          sourceUrl: directUrl,
+          isDirectLink: true,
+          region: 'Los Angeles',
+          city: job.candidate_required_location || 'Remote (CA)',
+          projectType: detectProjectType(title, desc),
+          role: detectRole(title, desc),
+          payRate: estimateDayRate(0, 0, '', `${job.salary || ''} ${desc}`),
+          payType: 'day',
+          date: formatFutureDate(Math.floor(Math.random() * 14) + 2),
+          urgent: false,
+          requiredGear: extractGear(desc),
+          description: desc.slice(0, 360) + (desc.length > 360 ? '…' : ''),
+          suspicious: false,
+          status: 'New',
+          pitch: '',
+          notes: '',
+          appliedAt: null,
+          fetchedAt: new Date().toISOString()
+        });
+      }
+      logs.push(`[Remotive] Kept ${kept} videography/editing gigs.`);
+    }
+  } catch (err) {
+    logs.push(`[Remotive] Error: ${err.message}`);
+  }
+
+  return collected;
+}
+
+/**
  * Decodes basic XML/HTML entities from RSS feeds.
  */
 function decodeXml(str = '') {
@@ -477,7 +640,7 @@ async function main() {
 
   if (adzunaId && adzunaKey) {
     console.log('Fetching live California film gigs via Adzuna...');
-    incoming = incoming.concat(await fetchFromAdzuna(adzunaId, adzunaKey));
+    incoming = incoming.concat(await fetchFromAdzuna(adzunaId, adzunaKey, logs));
   }
 
   // Always supplement with free, zero-key live feeds
