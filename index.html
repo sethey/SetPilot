@@ -1,0 +1,2096 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SetPilot" />
+  <meta name="theme-color" content="#0B0F17" />
+  <title>SetPilot — Freelance Film Work That Finds You</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            cinema: {
+              bg: '#0B0F17',
+              surface: '#131A26',
+              elevated: '#1A2333',
+              border: '#243045',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Custom scrollbar & mobile safe-area helpers */
+    body {
+      background-color: #0B0F17;
+      color: #F8FAFC;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B0F17;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #243045;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334461;
+    }
+    .pb-safe {
+      padding-bottom: env(safe-area-inset-bottom, 0.75rem);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-cinema-bg text-slate-100 min-h-screen flex flex-col md:flex-row overflow-x-hidden">
+
+  <!-- ==================== DESKTOP SIDEBAR ==================== -->
+  <aside id="desktop-sidebar" class="hidden md:flex md:flex-col w-64 shrink-0 bg-cinema-surface border-r border-cinema-border min-h-screen sticky top-0 h-screen">
+    <!-- Brand -->
+    <div class="p-5 flex items-center justify-between border-b border-cinema-border">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
+          <i data-lucide="clapperboard" class="w-5 h-5 text-slate-950"></i>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-lg tracking-tight text-white leading-none">SetPilot</h1>
+          <p class="text-[11px] text-slate-400 mt-0.5">CA Crew Autopilot</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav class="flex-1 p-3 space-y-1 overflow-y-auto" id="sidebar-nav">
+      <!-- Populated by JS -->
+    </nav>
+
+    <!-- Bottom Mode Status & Daily Cap -->
+    <div class="p-4 border-t border-cinema-border space-y-3 bg-cinema-bg/40">
+      <div class="flex items-center justify-between text-xs">
+        <span class="text-slate-400">Daily Apps</span>
+        <span id="sidebar-daily-count" class="font-semibold text-white">0 / 10</span>
+      </div>
+      <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+        <div id="sidebar-daily-bar" class="h-full bg-amber-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+      <div class="flex items-center justify-between pt-1">
+        <span id="sidebar-mode-badge" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Review Mode
+        </span>
+        <button onclick="openSettingsModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition" title="Settings">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN CONTENT WRAPPER ==================== -->
+  <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-0">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-cinema-bg/90 backdrop-blur-md border-b border-cinema-border px-4 md:px-8 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <!-- Mobile Brand Icon -->
+        <div class="md:hidden w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center">
+          <i data-lucide="clapperboard" class="w-4 h-4 text-slate-950"></i>
+        </div>
+        <div>
+          <h2 id="page-title" class="text-base md:text-xl font-bold text-white tracking-tight">Dashboard</h2>
+          <p id="page-subtitle" class="text-xs text-slate-400 hidden sm:block">Spend your time shooting, not scrolling.</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Quick Scan Button -->
+        <button onclick="scanForNewGigs()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cinema-surface hover:bg-cinema-elevated border border-cinema-border text-xs font-medium text-slate-200 transition">
+          <i data-lucide="radar" class="w-4 h-4 text-amber-400"></i>
+          <span class="hidden sm:inline">Scan CA Gigs</span>
+        </button>
+
+        <!-- Settings Button -->
+        <button onclick="openSettingsModal()" class="p-2 rounded-xl bg-cinema-surface hover:bg-cinema-elevated border border-cinema-border text-slate-300 hover:text-white transition" title="Settings & API Key">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Dynamic View Container -->
+    <main id="app-content" class="flex-1 p-4 md:p-8 max-w-7xl w-full mx-auto animate-fade-in">
+      <!-- Rendered dynamically by JS -->
+    </main>
+  </div>
+
+  <!-- ==================== MOBILE BOTTOM NAV ==================== -->
+  <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-cinema-surface/95 backdrop-blur-lg border-t border-cinema-border px-2 pt-2 pb-safe flex items-center justify-around">
+    <!-- Populated by JS -->
+  </nav>
+
+  <!-- ==================== SETTINGS MODAL ==================== -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-cinema-surface border border-cinema-border rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="p-5 border-b border-cinema-border flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="settings" class="w-5 h-5 text-amber-400"></i>
+          <h3 class="font-bold text-lg text-white">Settings & Automation</h3>
+        </div>
+        <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-6">
+        <!-- Gemini API Key -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-sm font-semibold text-white">Gemini API Key (Optional)</label>
+            <span id="api-key-status" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Using Built-in AI Templates</span>
+          </div>
+          <p class="text-xs text-slate-400">
+            Save a Google Gemini API key locally in your browser to generate live, custom-tailored pitches with <code class="text-amber-300">gemini-2.5-flash</code>. Without a key, SetPilot uses its built-in smart pitch engine.
+          </p>
+          <div class="flex gap-2">
+            <input id="settings-gemini-key" type="password" placeholder="AIzaSy..." class="flex-1 bg-cinema-bg border border-cinema-border rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+            <button onclick="saveGeminiKey()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-xs transition">Save</button>
+            <button onclick="clearGeminiKey()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">Clear</button>
+          </div>
+        </div>
+
+        <!-- Auto-Apply Batch -->
+        <div class="p-4 rounded-xl bg-cinema-bg border border-cinema-border space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h4 class="text-sm font-semibold text-white">Auto-Apply Batch Runner</h4>
+              <p class="text-xs text-slate-400 mt-0.5">Automatically pitch top matching gigs (skips red flags & calendar conflicts, respects daily cap).</p>
+            </div>
+          </div>
+          <button onclick="runAutoApplyBatch(); closeSettingsModal();" class="w-full py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-semibold text-sm flex items-center justify-center gap-2 transition">
+            <i data-lucide="zap" class="w-4 h-4"></i> Run Auto-Apply Batch Now
+          </button>
+        </div>
+
+        <!-- Backup & Restore -->
+        <div class="space-y-2.5">
+          <h4 class="text-sm font-semibold text-white">Data Backup (GitHub Pages LocalStorage)</h4>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="exportStateJSON()" class="py-2.5 px-3 rounded-xl bg-cinema-elevated hover:bg-slate-800 border border-cinema-border text-xs font-medium text-slate-200 flex items-center justify-center gap-2 transition">
+              <i data-lucide="download" class="w-4 h-4 text-amber-400"></i> Export JSON
+            </button>
+            <label class="py-2.5 px-3 rounded-xl bg-cinema-elevated hover:bg-slate-800 border border-cinema-border text-xs font-medium text-slate-200 flex items-center justify-center gap-2 transition cursor-pointer">
+              <i data-lucide="upload" class="w-4 h-4 text-sky-400"></i> Import JSON
+              <input type="file" accept=".json" class="hidden" onchange="importStateJSON(event)" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Reset Demo Data -->
+        <div class="pt-3 border-t border-cinema-border flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-rose-400">Reset Demo Data</p>
+            <p class="text-[11px] text-slate-400">Restore original 18 CA gigs, profile & calendar.</p>
+          </div>
+          <button onclick="confirmAction('Reset all SetPilot data to demo defaults?', () => { resetDemoData(); closeSettingsModal(); })" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-semibold transition">
+            Reset
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CALENDAR DATE MODAL ==================== -->
+  <div id="calendar-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-cinema-surface border border-cinema-border rounded-2xl max-w-md w-full shadow-2xl">
+      <div class="p-5 border-b border-cinema-border flex items-center justify-between">
+        <h3 id="cal-modal-title" class="font-bold text-base text-white">Manage Date</h3>
+        <button onclick="closeCalendarModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <input type="hidden" id="cal-modal-date" />
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1.5">Shoot / Hold Title</label>
+          <input id="cal-modal-label" type="text" placeholder="e.g., Commercial Shoot - Santa Monica" class="w-full bg-cinema-bg border border-cinema-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1.5">Status</label>
+          <select id="cal-modal-type" class="w-full bg-cinema-bg border border-cinema-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
+            <option value="booked">Booked (Blocks conflicting gigs)</option>
+            <option value="hold">On Hold (Soft pencil)</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-between pt-2 gap-2">
+          <button id="cal-modal-delete" onclick="deleteCalendarEvent()" class="hidden px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-semibold transition">
+            Remove
+          </button>
+          <div class="flex gap-2 ml-auto">
+            <button onclick="closeCalendarModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition">Cancel</button>
+            <button onclick="saveCalendarEvent()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition">Save Date</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRMATION MODAL (Replaces confirm()) ==================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-cinema-surface border border-cinema-border rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-400"></i>
+        </div>
+        <div>
+          <h4 class="font-bold text-white text-sm">Please Confirm</h4>
+          <p id="confirm-modal-message" class="text-xs text-slate-300 mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition">Cancel</button>
+        <button id="confirm-modal-ok" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    /* ============================================================================
+       SETPILOT — CORE ARCHITECTURE & INTEGRATION HOOKS
+       ============================================================================
+       This single-file app runs 100% client-side with localStorage persistence so
+       it can be hosted directly on GitHub Pages.
+
+       Future Production Backend Integration Points:
+       1. Live Job-Board Scrapers: Replace `scanForNewGigs()` with a scheduled
+          serverless cron job (e.g., Supabase Edge Function / GitHub Actions) that
+          ingests listings from StaffMeUp, ProductionHUB, Mandy, Craigslist CA, etc.
+       2. SMS / Email Urgent Alerts: Trigger Twilio SMS or Resend email webhooks
+          inside `scanForNewGigs()` when a newly ingested gig has `urgent: true`
+          and `matchScore >= 80`.
+       3. Google / Apple Calendar Sync: Replace `state.calendarEvents` reads/writes
+          with Google Calendar API OAuth2 or CalDAV sync to pull real holds/bookings.
+       ============================================================================ */
+
+    const STORAGE_KEY = 'setpilot_state_v1';
+    const GEMINI_KEY_STORAGE = 'setpilot_gemini_api_key';
+
+    const CA_REGIONS = [
+      'Los Angeles',
+      'Bay Area',
+      'San Diego',
+      'Orange County',
+      'Sacramento',
+      'Santa Barbara',
+      'Inland Empire'
+    ];
+
+    const PROJECT_TYPES = [
+      'Commercial',
+      'Wedding',
+      'Music Video',
+      'Documentary',
+      'Corporate',
+      'Live Event'
+    ];
+
+    const ALL_ROLES = [
+      'DP',
+      'Camera Op',
+      'Drone Pilot / Part 107',
+      'Editor',
+      'PA',
+      'Gaffer',
+      'Sound Mixer'
+    ];
+
+    const PIPELINE_STAGES = ['Queued', 'Applied', 'Replied', 'On Hold', 'Booked', 'Archived'];
+
+    // Helper: Format YYYY-MM-DD offset from today so demo dates are always upcoming
+    function offsetDate(daysFromToday) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysFromToday);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    // Helper: Friendly date display
+    function formatDateShort(dateStr) {
+      if (!dateStr) return 'TBD';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    // ==================== INITIAL SEED DATA ====================
+    function getDefaultState() {
+      const todayStr = offsetDate(0);
+      const bookedDate1 = offsetDate(5);
+      const bookedDate2 = offsetDate(12);
+      const holdDate1 = offsetDate(8);
+
+      return {
+        currentView: 'dashboard',
+        dailyAppsDate: todayStr,
+        dailyAppsCount: 3,
+        calendarMonthOffset: 0,
+        filtersUI: {
+          search: '',
+          region: 'All',
+          projectType: 'All',
+          hideRedFlags: false
+        },
+        crmFilterStage: 'All',
+        profile: {
+          name: 'Alex Rivera',
+          bio: 'California-based DP, Camera Op, and FAA Part 107 Drone Pilot with 7+ years shooting commercial spots, brand docs, and live events. Fast on set, self-contained cinema package, and zero drama.',
+          tone: 'Concise', // Concise | Friendly | Technical
+          roles: ['DP', 'Camera Op', 'Drone Pilot / Part 107', 'Editor'],
+          dayRate: 850,
+          halfDayRate: 500,
+          reels: {
+            Commercial: 'https://vimeo.com/alexrivera/commercial-reel-2026',
+            Wedding: 'https://vimeo.com/alexrivera/luxury-weddings',
+            'Music Video': 'https://vimeo.com/alexrivera/music-videos',
+            Documentary: 'https://vimeo.com/alexrivera/doc-cinematography',
+            Corporate: 'https://vimeo.com/alexrivera/brand-corporate'
+          },
+          gear: [
+            'Sony FX6',
+            'Sony A7S III',
+            'Sony G-Master 24-70mm f/2.8',
+            'DJI Mavic 3 Pro Cine (Part 107)',
+            'DJI RS4 Pro Gimbal',
+            'Sennheiser MKH 416 Boom',
+            'Aputure 600d Pro',
+            'DaVinci Resolve Studio'
+          ]
+        },
+        preferences: {
+          regions: ['Los Angeles', 'Bay Area', 'San Diego', 'Orange County', 'Santa Barbara'],
+          maxTravelMiles: 75,
+          projectTypes: ['Commercial', 'Documentary', 'Corporate', 'Music Video', 'Live Event'],
+          minPayFloor: 650,
+          automationMode: 'review', // 'review' | 'auto'
+          dailyLimit: 10
+        },
+        calendarEvents: [
+          { id: 'cal-1', date: bookedDate1, title: 'Rivian Brand Film (DP)', type: 'booked', gigId: null },
+          { id: 'cal-2', date: bookedDate2, title: 'SF Tech Summit Keynote (Cam Op)', type: 'booked', gigId: null },
+          { id: 'cal-3', date: holdDate1, title: 'Malibu Winery Commercial (1st Hold)', type: 'hold', gigId: null }
+        ],
+        activityLog: [
+          { id: 'act-1', time: '25m ago', text: 'Replied: Coastal Roasters Commercial (LA) — Producer asked for kit list.' },
+          { id: 'act-2', time: '2h ago', text: 'Applied to Silicon Valley AI Documentary (Bay Area) with Doc Reel.' },
+          { id: 'act-3', time: '4h ago', text: 'Flagged 2 lowball/unpaid listings in Los Angeles & Inland Empire.' }
+        ],
+        gigs: [
+          {
+            id: 'gig-1',
+            title: 'EV Automotive Commercial — Camera Op + Gimbal',
+            company: 'Pacific Frame Productions',
+            region: 'Los Angeles',
+            city: 'Culver City, CA',
+            projectType: 'Commercial',
+            role: 'Camera Op',
+            payRate: 1100,
+            payType: 'day',
+            date: offsetDate(3),
+            urgent: true,
+            requiredGear: ['Sony FX6', 'DJI RS4 Pro Gimbal'],
+            description: 'Need an experienced Camera Op with FX6 + gimbal for a fast-paced 1-day electric vehicle commercial in Culver City. Meals & parking covered.',
+            suspicious: false,
+            status: 'Queued',
+            pitch: '',
+            notes: 'Urgent shoot! High pay.',
+            appliedAt: null
+          },
+          {
+            id: 'gig-2',
+            title: 'Aerial Coastal B-Roll — Part 107 Drone Pilot',
+            company: 'Golden Gate Media',
+            region: 'Bay Area',
+            city: 'San Francisco, CA',
+            projectType: 'Documentary',
+            role: 'Drone Pilot / Part 107',
+            payRate: 950,
+            payType: 'day',
+            date: offsetDate(2),
+            urgent: true,
+            requiredGear: ['DJI Mavic 3 Pro Cine (Part 107)'],
+            description: 'Last-minute sunrise & sunset coastal aerials along Marin Headlands and SF Bay for a Netflix-style climate documentary. Must hold active Part 107.',
+            suspicious: false,
+            status: 'New',
+            pitch: '',
+            notes: '',
+            appliedAt: null
+          },
+          {
+            id: 'gig-3',
+            title: 'Biotech Founder Profile — DP w/ Lighting',
+            company: 'Torrey Pines Creative',
+            region: 'San Diego',
+            city: 'La Jolla, CA',
+            projectType: 'Corporate',
+            role: 'DP',
+            payRate: 1000,
+            payType: 'day',
+            date: offsetDate(7),
+            urgent: false,
+            requiredGear: ['Sony FX6', 'Aputure 600d Pro', 'Sennheiser MKH 416 Boom'],
+            description: 'Two-camera executive interview and lab B-roll in La Jolla. Looking for a DP who owns Sony cinema glass and clean key lighting.',
+            suspicious: false,
+            status: 'Queued',
+            pitch: '',
+            notes: '',
+            appliedAt: null
+          },
+          {
+            id: 'gig-4',
+            title: 'Indie Pop Music Video — Director of Photography',
+            company: 'Silverlake Sound & Vision',
+            region: 'Los Angeles',
+            city: 'Echo Park, CA',
+            projectType: 'Music Video',
+            role: 'DP',
+            payRate: 900,
+            payType: 'day',
+            date: offsetDate(5), // CONFLICTS with bookedDate1!
+            urgent: false,
+            requiredGear: ['Sony FX6', 'Sony G-Master 24-70mm f/2.8'],
+            description: 'Stylized night exterior + studio performance shoot for an indie pop artist. Great crew and full G&E truck on site.',
+            suspicious: false,
+            status: 'New',
+            pitch: '',
+            notes: '',
+            appliedAt: null
+          },
+          {
+            id: 'gig-5',
+            title: 'Luxury Vineyard Wedding — Lead Videographer',
+            company: 'Montecito Film Co.',
+            region: 'Santa Barbara',
+            city: 'Santa Ynez, CA',
+            projectType: 'Wedding',
+            role: 'Camera Op',
+            payRate: 850,
+            payType: 'day',
+            date: offsetDate(10),
+            urgent: false,
+            requiredGear: ['Sony A7S III', 'DJI Mavic 3 Pro Cine (Part 107)'],
+            description: '10-hour vineyard wedding coverage in Santa Ynez. Raw footage handoff only—no editing required. Travel stipend included.',
+            suspicious: false,
+            status: 'New',
+            pitch: '',
+            notes: '',
+            appliedAt: null
+          },
+          {
+            id: 'gig-6',
+            title: 'URGENT: Crypto Conference Shoot — Exposure Only!',
+            company: 'Stealth Web3 Collective',
+            region: 'Los Angeles',
+            city: 'Downtown LA, CA',
+            projectType: 'Live Event',
+            role: 'Camera Op',
+            payRate: 0,
+            payType: 'day',
+            date: offsetDate(4),
+            urgent: false,
+            requiredGear: ['Sony FX6'],
+            description: 'Unpaid passion project / exposure opportunity! Bring your own 4K cinema camera and audio gear for 12 hours. Great networking with founders.',
+            suspicious: false,
+            status: 'New',
+            pitch: '',
+            notes: '',
+            appliedAt: null
+          },
+          {
+            id: 'gig-7',
+            title: 'Full-Day Commercial + Editing — $200 Flat',
+            company: 'QuickFlip Marketing',
+            region: 'Inland Empire',
+            city: 'Riverside, CA',
+            projectType: 'Commercial',
+            role: 'DP',
+            payRate: 200,
+            payType: 'day',
+            date: offsetDate(6),
+            urgent: false,
+            requiredGear: ['Sony FX6', 'Aputure 600d Pro', 'DaVinci Resolve Studio'],
+            description: 'Need someone to shoot 10 hours with full cinema kit, drone, and deliver 5 edited reels within 48 hours. Budget is firm at $200 total.',
+            suspicious: false,
+            status: 'New',
+            pitch: '',
+            notes: '',
+            appliedAt: null
+          },
+          {
+            id: 'gig-8',
+            title: 'Mystery Feature Film — Send Gear Serial #s to Apply',
+            company: 'Unverified Production LLC',
+            region: 'Los Angeles',
+            city: 'Hollywood, CA',
+            projectType: 'Commercial',
+            role: 'DP',
+            payRate: 1500,
+            payType: 'day',
+            date: offsetDate(9),
+            urgent: false,
+            requiredGear: ['Sony FX6'],
+            description: 'Vague scope. No call sheet or company website provided. Must wire refundable equipment deposit before set location is revealed.',
+            suspicious: true,
+            status: 'New',
+            pitch: '',
+            notes: '',
+            appliedAt: null
+          },
+          {
+            id: 'gig-9',
+            title: 'Coastal Roasters Brand Spot — DP',
+            company: 'Sunbreak Studios',
+            region: 'Orange County',
+            city: 'Costa Mesa, CA',
+            projectType: 'Commercial',
+            role: 'DP',
+            payRate: 1050,
+            payType: 'day',
+            date: offsetDate(14),
+            urgent: false,
+            requiredGear: ['Sony FX6', 'Aputure 600d Pro'],
+            description: 'Warm, tactile tabletop and lifestyle coffee commercial in Costa Mesa. Agency producer on set.',
+            suspicious: false,
+            status: 'Replied',
+            pitch: 'Hi Sunbreak team — I shoot a lot of tabletop and lifestyle commercials across OC/LA with my FX6 and Aputure 600d Pro. Attached my commercial reel. Happy to send my full kit list!',
+            notes: 'Producer Maya replied! Asked for kit fee breakdown. Follow up today.',
+            appliedAt: offsetDate(-2)
+          },
+          {
+            id: 'gig-10',
+            title: 'Silicon Valley AI Documentary — B-Cam Op',
+            company: 'Bayfront Docs',
+            region: 'Bay Area',
+            city: 'Palo Alto, CA',
+            projectType: 'Documentary',
+            role: 'Camera Op',
+            payRate: 850,
+            payType: 'day',
+            date: offsetDate(16),
+            urgent: false,
+            requiredGear: ['Sony FX6', 'Sony G-Master 24-70mm f/2.8'],
+            description: 'Verite-style documentary following startup engineers in Palo Alto. Need nimble B-Cam operator matching A-Cam FX6.',
+            suspicious: false,
+            status: 'Applied',
+            pitch: 'Hey Bayfront Docs, I own an FX6 + GM 24-70 and love verite doc work. Here is my documentary reel—would love to jump on B-Cam.',
+            notes: 'Applied 3 days ago. Follow up if no reply by tomorrow.',
+            appliedAt: offsetDate(-3)
+          },
+          {
+            id: 'gig-11',
+            title: 'State Capitol Policy Summit — Multi-Cam Op',
+            company: 'Capitol Broadcast Group',
+            region: 'Sacramento',
+            city: 'Sacramento, CA',
+            projectType: 'Live Event',
+            role: 'Camera Op',
+            payRate: 750,
+            payType: 'day',
+            date: offsetDate(11),
+            urgent: false,
+            requiredGear: ['Sony A7S III'],
+            description: 'Live switched 3-camera corporate summit in downtown Sacramento. Gear provided or bring Sony B-cam for kit bump.',
+            suspicious: false,
+            status: 'New',
+            pitch: '',
+            notes: '',
+            appliedAt: null
+          },
+          {
+            id: 'gig-12',
+            title: 'Surf Apparel Lookbook — Drone + Water/Beach Cam',
+            company: 'Encinitas Collective',
+            region: 'San Diego',
+            city: 'Encinitas, CA',
+            projectType: 'Commercial',
+            role: 'Drone Pilot / Part 107',
+            payRate: 900,
+            payType: 'day',
+            date: offsetDate(12), // CONFLICTS with bookedDate2!
+            urgent: false,
+            requiredGear: ['DJI Mavic 3 Pro Cine (Part 107)', 'Sony A7S III'],
+            description: 'Golden hour beach campaign in Encinitas. Need Part 107 pilot with Mavic 3 Pro Cine for tracking shots.',
+            suspicious: false,
+            status: 'New',
+            pitch: '',
+            notes: '',
+            appliedAt: null
+          },
+          {
+            id: 'gig-13',
+            title: 'Short-Form Documentary Editor (Remote / LA)',
+            company: 'Westside Post House',
+            region: 'Los Angeles',
+            city: 'Santa Monica, CA',
+            projectType: 'Documentary',
+            role: 'Editor',
+            payRate: 750,
+            payType: 'day',
+            date: offsetDate(15),
+            urgent: false,
+            requiredGear: ['DaVinci Resolve Studio'],
+            description: '3-day remote edit + color pass in DaVinci Resolve for a 6-minute brand documentary.',
+            suspicious: false,
+            status: 'New',
+            pitch: '',
+            notes: '',
+            appliedAt: null
+          },
+          {
+            id: 'gig-14',
+            title: 'Oakland Hip-Hop Music Video — Steadicam / Gimbal Op',
+            company: 'Town Biz Visuals',
+            region: 'Bay Area',
+            city: 'Oakland, CA',
+            projectType: 'Music Video',
+            role: 'Camera Op',
+            payRate: 800,
+            payType: 'day',
+            date: offsetDate(18),
+            urgent: false,
+            requiredGear: ['Sony FX6', 'DJI RS4 Pro Gimbal'],
+            description: 'High-energy 1-day shoot in West Oakland warehouse. Looking for smooth gimbal operator with FX6.',
+            suspicious: false,
+            status: 'New',
+            pitch: '',
+            notes: '',
+            appliedAt: null
+          },
+          {
+            id: 'gig-15',
+            title: 'Corporate Keynote & Recap — Lead Videographer',
+            company: 'Irvine Tech Partners',
+            region: 'Orange County',
+            city: 'Irvine, CA',
+            projectType: 'Corporate',
+            role: 'Camera Op',
+            payRate: 800,
+            payType: 'day',
+            date: offsetDate(20),
+            urgent: false,
+            requiredGear: ['Sony FX6', 'Sennheiser MKH 416 Boom'],
+            description: 'Single-day corporate town hall and employee testimonials in Irvine. Clean audio is a must.',
+            suspicious: false,
+            status: 'On Hold',
+            pitch: 'Hi Irvine Tech Partners, available for your town hall with my FX6 and MKH 416 audio kit.',
+            notes: 'Client placed 1st hold, confirming budget Friday.',
+            appliedAt: offsetDate(-4)
+          },
+          {
+            id: 'gig-16',
+            title: 'Wedding Film — Second Shooter ($250 for 12 hrs)',
+            company: 'Budget Bride Videos',
+            region: 'San Diego',
+            city: 'Chula Vista, CA',
+            projectType: 'Wedding',
+            role: 'Camera Op',
+            payRate: 250,
+            payType: 'day',
+            date: offsetDate(19),
+            urgent: false,
+            requiredGear: ['Sony A7S III'],
+            description: '12-hour wedding day, must bring 2 cameras, gimbal, and audio recorders. Flat $250 pay.',
+            suspicious: false,
+            status: 'New',
+            pitch: '',
+            notes: '',
+            appliedAt: null
+          },
+          {
+            id: 'gig-17',
+            title: 'Urgent: Private Jet Lifestyle Shoot — Text WhatsApp Only',
+            company: 'Unknown Client',
+            region: 'Orange County',
+            city: 'Newport Beach, CA',
+            projectType: 'Commercial',
+            role: 'DP',
+            payRate: 2200,
+            payType: 'day',
+            date: offsetDate(6),
+            urgent: false,
+            requiredGear: ['Sony FX6'],
+            description: 'No production company listed. Wants crew to pay for own hangar access badge via Zelle before shoot.',
+            suspicious: true,
+            status: 'New',
+            pitch: '',
+            notes: '',
+            appliedAt: null
+          },
+          {
+            id: 'gig-18',
+            title: 'Santa Barbara Film Festival — Live Red Carpet Op',
+            company: 'Riviera Events Media',
+            region: 'Santa Barbara',
+            city: 'Santa Barbara, CA',
+            projectType: 'Live Event',
+            role: 'Camera Op',
+            payRate: 850,
+            payType: 'day',
+            date: offsetDate(22),
+            urgent: false,
+            requiredGear: ['Sony FX6', 'Sony G-Master 24-70mm f/2.8'],
+            description: 'Evening red carpet arrivals and press interviews in downtown Santa Barbara.',
+            suspicious: false,
+            status: 'New',
+            pitch: '',
+            notes: '',
+            appliedAt: null
+          }
+        ]
+      };
+    }
+
+    // ==================== STATE MANAGEMENT ====================
+    let state = loadState();
+    let pendingConfirmCallback = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        // Reset daily counter if it's a new calendar day
+        const today = offsetDate(0);
+        if (parsed.dailyAppsDate !== today) {
+          parsed.dailyAppsDate = today;
+          parsed.dailyAppsCount = 0;
+        }
+        return parsed;
+      } catch (e) {
+        console.error('Failed to load state, resetting:', e);
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    function resetDemoData() {
+      state = getDefaultState();
+      saveState();
+      showToast('Demo data restored.', 'info');
+      render();
+    }
+
+    // ==================== SMART MATCHING & RED-FLAG ENGINE ====================
+    function getCalendarConflict(dateStr) {
+      if (!dateStr) return null;
+      return state.calendarEvents.find(ev => ev.date === dateStr && ev.type === 'booked') || null;
+    }
+
+    function analyzeGig(gig) {
+      const profile = state.profile;
+      const prefs = state.preferences;
+      const flags = [];
+      let score = 0;
+
+      // 1. Role Match (30 pts)
+      const roleMatch = profile.roles.includes(gig.role);
+      if (roleMatch) score += 30;
+
+      // 2. Gear Match (30 pts)
+      const reqGear = gig.requiredGear || [];
+      const userGearLower = profile.gear.map(g => g.toLowerCase());
+      let matchedGear = [];
+      if (reqGear.length === 0) {
+        score += 30;
+      } else {
+        matchedGear = reqGear.filter(rg =>
+          userGearLower.some(ug => ug.includes(rg.toLowerCase().split(' ')[0]) || rg.toLowerCase().includes(ug.split(' ')[0]))
+        );
+        score += Math.round((matchedGear.length / reqGear.length) * 30);
+      }
+
+      // 3. Region & Project Type Match (20 pts)
+      const regionMatch = prefs.regions.includes(gig.region);
+      const typeMatch = prefs.projectTypes.includes(gig.projectType);
+      if (regionMatch) score += 12;
+      if (typeMatch) score += 8;
+
+      // 4. Pay Rate vs Floor (20 pts)
+      if (gig.payRate === 0) {
+        flags.push({ type: 'unpaid', label: 'Unpaid / Exposure', color: 'rose' });
+      } else if (gig.payRate < prefs.minPayFloor) {
+        flags.push({ type: 'lowball', label: `Lowball ($${gig.payRate}/d)`, color: 'amber' });
+        score += 5;
+      } else {
+        score += 20;
+      }
+
+      // 5. Suspicious Listing Check
+      if (gig.suspicious) {
+        flags.push({ type: 'suspicious', label: 'Suspicious Listing', color: 'rose' });
+        score = Math.max(10, score - 35);
+      }
+
+      // 6. Calendar Conflict Check
+      const conflict = getCalendarConflict(gig.date);
+      if (conflict) {
+        flags.push({ type: 'conflict', label: 'Calendar Conflict', color: 'orange', detail: conflict.title });
+        score = Math.max(15, score - 25);
+      }
+
+      return {
+        score: Math.min(100, Math.max(0, score)),
+        flags,
+        matchedGear,
+        hasRedFlag: flags.length > 0,
+        hasConflict: Boolean(conflict)
+      };
+    }
+
+    function getBestReelForGig(gig) {
+      const reels = state.profile.reels || {};
+      return reels[gig.projectType] || reels['Commercial'] || Object.values(reels)[0] || 'https://vimeo.com/your-reel';
+    }
+
+    // Built-in template pitch generator (used when no Gemini API key is set)
+    function generateTemplatePitch(gig) {
+      const p = state.profile;
+      const analysis = analyzeGig(gig);
+      const reel = getBestReelForGig(gig);
+      const gearText = analysis.matchedGear.length > 0
+        ? analysis.matchedGear.join(' and ')
+        : (p.gear.slice(0, 2).join(' and ') || 'my full cinema package');
+
+      if (p.tone === 'Friendly') {
+        return `Hey ${gig.company} team!\n\nI saw you're looking for a ${gig.role} in ${gig.city} for "${gig.title}" on ${formatDateShort(gig.date)} and would love to jump in. I'm local to California, have ${gearText} ready to roll, and love shooting ${gig.projectType.toLowerCase()} projects.\n\nHere's my most relevant reel: ${reel}\n\nLet me know if you'd like to hop on a quick call or see my full kit list!\n\nBest,\n${p.name}`;
+      }
+      if (p.tone === 'Technical') {
+        return `Hello ${gig.company},\n\nI am available on ${formatDateShort(gig.date)} in ${gig.city} for the ${gig.role} position on "${gig.title}". My owner-operator package includes ${gearText}, prepped for rapid ${gig.projectType.toLowerCase()} workflows.\n\nRelevant ${gig.projectType} Reel: ${reel}\nDay Rate: $${p.dayRate}/day (aligned with your posted $${gig.payRate}/day).\n\nHappy to share my full gear manifest and COI upon request.\n\nRegards,\n${p.name}`;
+      }
+      // Default: Concise
+      return `Hi ${gig.company} —\n\nI'm available ${formatDateShort(gig.date)} in ${gig.city} for "${gig.title}" (${gig.role}). I own ${gearText} and have extensive ${gig.projectType.toLowerCase()} experience across California.\n\nRelevant reel: ${reel}\n\nHappy to send my full kit list or jump on a quick call.\n\n— ${p.name}`;
+    }
+
+    // Live Gemini API Pitch Generator (falls back to template if no key or error)
+    async function regeneratePitchForGig(gigId) {
+      const gig = state.gigs.find(g => g.id === gigId);
+      if (!gig) return;
+
+      const apiKey = localStorage.getItem(GEMINI_KEY_STORAGE);
+      const btn = document.getElementById(`regen-btn-${gigId}`);
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> Generating...`;
+        lucide.createIcons();
+      }
+
+      if (!apiKey) {
+        setTimeout(() => {
+          gig.pitch = generateTemplatePitch(gig);
+          saveState();
+          render();
+          showToast('Pitch regenerated with built-in AI template.', 'info');
+        }, 350);
+        return;
+      }
+
+      try {
+        const reel = getBestReelForGig(gig);
+        const prompt = `Write a short, compelling freelance film crew application pitch (max 110 words) in a ${state.profile.tone} tone.
+Crew Member: ${state.profile.name}
+Bio: ${state.profile.bio}
+Owned Gear: ${state.profile.gear.join(', ')}
+Relevant Reel Link to include: ${reel}
+
+Gig Details:
+Title: ${gig.title}
+Company: ${gig.company}
+Location: ${gig.city}
+Role: ${gig.role}
+Date: ${formatDateShort(gig.date)}
+Description: ${gig.description}
+
+Return ONLY the plain-text email/message body, no subject line or markdown.`;
+
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }]
+          })
+        });
+
+        if (!response.ok) throw new Error(`API error ${response.status}`);
+        const data = await response.json();
+        const generated = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        if (!generated) throw new Error('Empty response');
+
+        gig.pitch = generated;
+        saveState();
+        render();
+        showToast('Fresh pitch generated with Gemini 2.5 Flash!', 'success');
+      } catch (err) {
+        console.error(err);
+        gig.pitch = generateTemplatePitch(gig);
+        saveState();
+        render();
+        showToast('Gemini API failed — used built-in template instead.', 'warning');
+      }
+    }
+
+    // ==================== GIG ACTIONS ====================
+    function queueOrApplyGig(gigId) {
+      const gig = state.gigs.find(g => g.id === gigId);
+      if (!gig) return;
+      const analysis = analyzeGig(gig);
+
+      const proceed = () => {
+        if (!gig.pitch) gig.pitch = generateTemplatePitch(gig);
+
+        if (state.preferences.automationMode === 'auto') {
+          if (state.dailyAppsCount >= state.preferences.dailyLimit) {
+            showToast(`Daily limit (${state.preferences.dailyLimit}) reached! Added to Approval Queue instead.`, 'warning');
+            gig.status = 'Queued';
+          } else {
+            gig.status = 'Applied';
+            gig.appliedAt = offsetDate(0);
+            state.dailyAppsCount += 1;
+            logActivity(`Auto-applied to ${gig.title} (${gig.region}).`);
+            showToast(`Applied to ${gig.company}!`, 'success');
+          }
+        } else {
+          gig.status = 'Queued';
+          showToast(`Added "${gig.title}" to Approval Queue.`, 'info');
+        }
+        saveState();
+        render();
+      };
+
+      if (analysis.hasRedFlag) {
+        const flagNames = analysis.flags.map(f => f.label).join(', ');
+        confirmAction(`This gig has warnings (${flagNames}). Are you sure you want to proceed?`, proceed);
+      } else {
+        proceed();
+      }
+    }
+
+    function approveAndSendPitch(gigId) {
+      const gig = state.gigs.find(g => g.id === gigId);
+      if (!gig) return;
+      if (state.dailyAppsCount >= state.preferences.dailyLimit) {
+        showToast(`Daily application limit (${state.preferences.dailyLimit}) reached. Increase limit in Filters or wait until tomorrow.`, 'warning');
+        return;
+      }
+      const textarea = document.getElementById(`pitch-text-${gigId}`);
+      if (textarea) gig.pitch = textarea.value;
+      gig.status = 'Applied';
+      gig.appliedAt = offsetDate(0);
+      state.dailyAppsCount += 1;
+      logActivity(`Sent tailored pitch to ${gig.company} for ${gig.title}.`);
+      saveState();
+      render();
+      showToast(`Application sent to ${gig.company}!`, 'success');
+    }
+
+    function skipQueuedGig(gigId) {
+      const gig = state.gigs.find(g => g.id === gigId);
+      if (!gig) return;
+      gig.status = 'Archived';
+      saveState();
+      render();
+      showToast('Gig skipped and archived.', 'info');
+    }
+
+    function updateGigStatus(gigId, newStatus) {
+      const gig = state.gigs.find(g => g.id === gigId);
+      if (!gig) return;
+      gig.status = newStatus;
+
+      // Sync Booked or On Hold automatically to Availability Calendar
+      if (newStatus === 'Booked' || newStatus === 'On Hold') {
+        const calType = newStatus === 'Booked' ? 'booked' : 'hold';
+        const existingIdx = state.calendarEvents.findIndex(e => e.gigId === gig.id);
+        const evObj = {
+          id: existingIdx >= 0 ? state.calendarEvents[existingIdx].id : `cal-gig-${gig.id}`,
+          date: gig.date,
+          title: `${gig.title} (${gig.company})`,
+          type: calType,
+          gigId: gig.id
+        };
+        if (existingIdx >= 0) state.calendarEvents[existingIdx] = evObj;
+        else state.calendarEvents.push(evObj);
+        showToast(`Status updated to ${newStatus} & synced to Calendar!`, 'success');
+      } else {
+        // Remove synced calendar event if moved out of Booked/On Hold
+        state.calendarEvents = state.calendarEvents.filter(e => e.gigId !== gig.id);
+        showToast(`Moved to ${newStatus}.`, 'info');
+      }
+
+      logActivity(`Updated "${gig.title}" to ${newStatus}.`);
+      saveState();
+      render();
+    }
+
+    function updateGigNotes(gigId, notes) {
+      const gig = state.gigs.find(g => g.id === gigId);
+      if (!gig) return;
+      gig.notes = notes;
+      saveState();
+    }
+
+    // Simulate scraping 2 fresh California gigs
+    function scanForNewGigs() {
+      const pool = [
+        {
+          title: 'Malibu Luxury Real Estate — Drone + Gimbal',
+          company: 'Pacific Coast Estates',
+          region: 'Los Angeles',
+          city: 'Malibu, CA',
+          projectType: 'Commercial',
+          role: 'Drone Pilot / Part 107',
+          payRate: 950,
+          date: offsetDate(4),
+          urgent: true,
+          requiredGear: ['DJI Mavic 3 Pro Cine (Part 107)', 'Sony FX6'],
+          description: 'Sunset aerials and architectural gimbal walkthrough of an oceanfront Malibu listing. Quick 6-hour day.'
+        },
+        {
+          title: 'Napa Valley Harvest Documentary — DP',
+          company: 'Sonoma Reel Films',
+          region: 'Bay Area',
+          city: 'Napa, CA',
+          projectType: 'Documentary',
+          role: 'DP',
+          payRate: 1100,
+          date: offsetDate(9),
+          urgent: false,
+          requiredGear: ['Sony FX6', 'Sony G-Master 24-70mm f/2.8'],
+          description: '2-day docu-style brand story with third-generation winemakers. Lodging and meals provided.'
+        },
+        {
+          title: 'San Diego Comic/Gaming Expo — Roaming Cam Op',
+          company: 'PixelStage Live',
+          region: 'San Diego',
+          city: 'San Diego, CA',
+          projectType: 'Live Event',
+          role: 'Camera Op',
+          payRate: 800,
+          date: offsetDate(13),
+          urgent: false,
+          requiredGear: ['Sony A7S III', 'DJI RS4 Pro Gimbal'],
+          description: 'High-energy convention floor coverage and quick sizzle reel B-roll.'
+        },
+        {
+          title: 'Silicon Beach Startup Launch — Corporate Shoot',
+          company: 'Venice Brand Lab',
+          region: 'Los Angeles',
+          city: 'Venice, CA',
+          projectType: 'Corporate',
+          role: 'DP',
+          payRate: 900,
+          date: offsetDate(17),
+          urgent: false,
+          requiredGear: ['Sony FX6', 'Aputure 600d Pro'],
+          description: 'Clean founder interviews and office lifestyle B-roll in Venice.'
+        }
+      ];
+
+      // Pick 2 random items not yet added by title
+      const existingTitles = new Set(state.gigs.map(g => g.title));
+      const available = pool.filter(p => !existingTitles.has(p.title));
+      const toAdd = (available.length >= 2 ? available.slice(0, 2) : pool.slice(0, 2)).map((item, idx) => ({
+        ...item,
+        id: `gig-scan-${Date.now()}-${idx}`,
+        payType: 'day',
+        suspicious: false,
+        status: 'New',
+        pitch: '',
+        notes: '',
+        appliedAt: null
+      }));
+
+      state.gigs.unshift(...toAdd);
+      logActivity(`Scanned CA boards: found ${toAdd.length} fresh matching gigs.`);
+      saveState();
+      render();
+      showToast(`Found ${toAdd.length} new California gigs!`, 'success');
+    }
+
+    function runAutoApplyBatch() {
+      let remaining = state.preferences.dailyLimit - state.dailyAppsCount;
+      if (remaining <= 0) {
+        showToast(`Daily limit (${state.preferences.dailyLimit}) already reached.`, 'warning');
+        return;
+      }
+
+      let count = 0;
+      const candidates = state.gigs
+        .filter(g => g.status === 'New')
+        .map(g => ({ gig: g, analysis: analyzeGig(g) }))
+        .filter(x => !x.analysis.hasRedFlag && x.analysis.score >= 70)
+        .sort((a, b) => b.analysis.score - a.analysis.score);
+
+      for (const item of candidates) {
+        if (remaining <= 0) break;
+        item.gig.pitch = generateTemplatePitch(item.gig);
+        item.gig.status = 'Applied';
+        item.gig.appliedAt = offsetDate(0);
+        state.dailyAppsCount += 1;
+        remaining -= 1;
+        count += 1;
+      }
+
+      if (count > 0) {
+        logActivity(`Auto-Apply Batch sent ${count} tailored applications (skipped red flags & conflicts).`);
+        saveState();
+        render();
+        showToast(`Auto-applied to ${count} top matching gigs!`, 'success');
+      } else {
+        showToast('No new conflict-free gigs above 70% match to auto-apply.', 'info');
+      }
+    }
+
+    function logActivity(text) {
+      state.activityLog.unshift({ id: `act-${Date.now()}`, time: 'Just now', text });
+      if (state.activityLog.length > 12) state.activityLog.pop();
+    }
+
+    // ==================== NAVIGATION ====================
+    const NAV_ITEMS = [
+      { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
+      { id: 'feed', label: 'Gig Feed', icon: 'compass' },
+      { id: 'queue', label: 'Approval Queue', icon: 'inbox' },
+      { id: 'crm', label: 'Bookings & CRM', icon: 'briefcase' },
+      { id: 'calendar', label: 'Calendar', icon: 'calendar' },
+      { id: 'profile', label: 'Profile & Gear', icon: 'sliders-horizontal' }
+    ];
+
+    function setView(viewId) {
+      state.currentView = viewId;
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderNavigation() {
+      const queuedCount = state.gigs.filter(g => g.status === 'Queued').length;
+
+      // Desktop Sidebar
+      const sidebarNav = document.getElementById('sidebar-nav');
+      sidebarNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = state.currentView === item.id;
+        return `
+          <button onclick="setView('${item.id}')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
+            active
+              ? 'bg-amber-400/15 text-amber-300 border border-amber-400/25'
+              : 'text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent'
+          }">
+            <span class="flex items-center gap-3">
+              <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+              ${item.label}
+            </span>
+            ${item.id === 'queue' && queuedCount > 0 ? `<span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-400 text-slate-950">${queuedCount}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      // Mobile Bottom Nav
+      const mobileNav = document.getElementById('mobile-nav');
+      mobileNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = state.currentView === item.id;
+        return `
+          <button onclick="setView('${item.id}')" class="relative flex flex-col items-center justify-center py-1 px-2 rounded-xl transition ${
+            active ? 'text-amber-400' : 'text-slate-400'
+          }">
+            <i data-lucide="${item.icon}" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium mt-1">${item.label.split(' ')[0]}</span>
+            ${item.id === 'queue' && queuedCount > 0 ? `<span class="absolute top-0 right-1 w-4 h-4 text-[9px] font-bold rounded-full bg-amber-400 text-slate-950 flex items-center justify-center">${queuedCount}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      // Sidebar Footer Stats
+      const pct = Math.min(100, Math.round((state.dailyAppsCount / state.preferences.dailyLimit) * 100));
+      document.getElementById('sidebar-daily-count').textContent = `${state.dailyAppsCount} / ${state.preferences.dailyLimit}`;
+      document.getElementById('sidebar-daily-bar').style.width = `${pct}%`;
+
+      const modeBadge = document.getElementById('sidebar-mode-badge');
+      if (state.preferences.automationMode === 'auto') {
+        modeBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Full Auto`;
+      } else {
+        modeBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Review Mode`;
+      }
+    }
+
+    // ==================== VIEW 1: DASHBOARD ====================
+    function renderDashboard() {
+      const queued = state.gigs.filter(g => g.status === 'Queued');
+      const replies = state.gigs.filter(g => g.status === 'Replied');
+      const bookedEvents = state.calendarEvents.filter(e => e.type === 'booked' && e.date >= offsetDate(0));
+      const urgentGigs = state.gigs.filter(g => g.urgent && (g.status === 'New' || g.status === 'Queued'));
+      const dailyPct = Math.min(100, Math.round((state.dailyAppsCount / state.preferences.dailyLimit) * 100));
+
+      return `
+        <div class="space-y-6">
+          <!-- Urgent Gig Alert Banner -->
+          ${urgentGigs.length > 0 ? `
+            <div class="p-4 rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-cinema-surface border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-400/30 flex items-center justify-center shrink-0">
+                  <i data-lucide="flame" class="w-5 h-5 text-amber-400"></i>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Urgent Shoot Alert</span>
+                    <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-400/20 text-amber-300">${urgentGigs.length} Active</span>
+                  </div>
+                  <p class="text-sm font-semibold text-white mt-0.5">${urgentGigs[0].title} — ${urgentGigs[0].city} ($${urgentGigs[0].payRate}/day)</p>
+                  <p class="text-xs text-slate-400 mt-0.5">Shoot date: ${formatDateShort(urgentGigs[0].date)} • High match for your gear</p>
+                </div>
+              </div>
+              <button onclick="setView('feed')" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shrink-0 transition">
+                Review Urgent Gigs
+              </button>
+            </div>
+          ` : ''}
+
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-5 rounded-2xl bg-cinema-surface border border-cinema-border space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-400">Applied Today</span>
+                <i data-lucide="send" class="w-4 h-4 text-amber-400"></i>
+              </div>
+              <div class="flex items-baseline gap-1.5">
+                <span class="text-2xl font-extrabold text-white">${state.dailyAppsCount}</span>
+                <span class="text-xs text-slate-400">/ ${state.preferences.dailyLimit} daily cap</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-amber-400 rounded-full" style="width: ${dailyPct}%"></div>
+              </div>
+            </div>
+
+            <div onclick="setView('queue')" class="p-5 rounded-2xl bg-cinema-surface hover:bg-cinema-elevated border border-cinema-border cursor-pointer transition space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-400">Approval Queue</span>
+                <i data-lucide="inbox" class="w-4 h-4 text-sky-400"></i>
+              </div>
+              <div class="text-2xl font-extrabold text-white">${queued.length}</div>
+              <p class="text-xs text-slate-400">Tailored pitches ready to send</p>
+            </div>
+
+            <div onclick="setView('crm')" class="p-5 rounded-2xl bg-cinema-surface hover:bg-cinema-elevated border border-cinema-border cursor-pointer transition space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-400">Active Replies</span>
+                <i data-lucide="message-square-dot" class="w-4 h-4 text-emerald-400"></i>
+              </div>
+              <div class="text-2xl font-extrabold text-white">${replies.length}</div>
+              <p class="text-xs text-emerald-400">${replies.length > 0 ? 'Follow-up recommended' : 'All caught up'}</p>
+            </div>
+
+            <div onclick="setView('calendar')" class="p-5 rounded-2xl bg-cinema-surface hover:bg-cinema-elevated border border-cinema-border cursor-pointer transition space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-400">Upcoming Shoots</span>
+                <i data-lucide="calendar-check" class="w-4 h-4 text-purple-400"></i>
+              </div>
+              <div class="text-2xl font-extrabold text-white">${bookedEvents.length}</div>
+              <p class="text-xs text-slate-400">Conflict protection active</p>
+            </div>
+          </div>
+
+          <!-- Two-column lower section -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Automation Mode Control -->
+            <div class="p-5 rounded-2xl bg-cinema-surface border border-cinema-border space-y-4">
+              <h3 class="font-bold text-white text-sm flex items-center gap-2">
+                <i data-lucide="cpu" class="w-4 h-4 text-amber-400"></i> Autopilot Mode
+              </h3>
+              <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-cinema-bg border border-cinema-border">
+                <button onclick="setAutomationMode('review')" class="py-2 rounded-lg text-xs font-semibold transition ${
+                  state.preferences.automationMode === 'review' ? 'bg-amber-400 text-slate-950' : 'text-slate-400 hover:text-white'
+                }">Review & Approve</button>
+                <button onclick="setAutomationMode('auto')" class="py-2 rounded-lg text-xs font-semibold transition ${
+                  state.preferences.automationMode === 'auto' ? 'bg-emerald-400 text-slate-950' : 'text-slate-400 hover:text-white'
+                }">Full Auto-Apply</button>
+              </div>
+              <p class="text-xs text-slate-400 leading-relaxed">
+                ${state.preferences.automationMode === 'auto'
+                  ? 'SetPilot will submit tailored pitches immediately when you click Apply or run a batch, while still blocking red flags and double-bookings.'
+                  : 'Every matched gig goes to your Approval Queue so you can review or tweak the AI pitch before it goes out.'}
+              </p>
+              <button onclick="runAutoApplyBatch()" class="w-full py-2.5 rounded-xl bg-cinema-elevated hover:bg-slate-800 border border-cinema-border text-xs font-semibold text-white flex items-center justify-center gap-2 transition">
+                <i data-lucide="zap" class="w-4 h-4 text-emerald-400"></i> Run Auto-Apply Batch
+              </button>
+            </div>
+
+            <!-- Recent Pipeline Activity -->
+            <div class="lg:col-span-2 p-5 rounded-2xl bg-cinema-surface border border-cinema-border space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-white text-sm flex items-center gap-2">
+                  <i data-lucide="activity" class="w-4 h-4 text-sky-400"></i> Recent Pipeline Activity
+                </h3>
+                <button onclick="setView('crm')" class="text-xs text-amber-400 hover:underline">View Pipeline</button>
+              </div>
+              <div class="space-y-2.5">
+                ${state.activityLog.slice(0, 5).map(act => `
+                  <div class="flex items-start justify-between gap-3 p-3 rounded-xl bg-cinema-bg/70 border border-cinema-border/60">
+                    <p class="text-xs text-slate-200 leading-relaxed">${act.text}</p>
+                    <span class="text-[11px] text-slate-500 shrink-0">${act.time}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setAutomationMode(mode) {
+      state.preferences.automationMode = mode;
+      saveState();
+      render();
+      showToast(`Switched to ${mode === 'auto' ? 'Full Auto-Apply' : 'Review & Approve'} mode.`, 'info');
+    }
+
+    // ==================== VIEW 2: GIG FEED ====================
+    function renderGigFeed() {
+      const f = state.filtersUI;
+      const gigsWithAnalysis = state.gigs
+        .filter(g => g.status === 'New' || g.status === 'Queued')
+        .map(g => ({ gig: g, analysis: analyzeGig(g) }))
+        .filter(({ gig, analysis }) => {
+          if (f.region !== 'All' && gig.region !== f.region) return false;
+          if (f.projectType !== 'All' && gig.projectType !== f.projectType) return false;
+          if (f.hideRedFlags && analysis.hasRedFlag) return false;
+          if (f.search) {
+            const q = f.search.toLowerCase();
+            const hay = `${gig.title} ${gig.company} ${gig.city} ${gig.role} ${gig.description}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => (b.gig.urgent ? 1 : 0) - (a.gig.urgent ? 1 : 0) || b.analysis.score - a.analysis.score);
+
+      return `
+        <div class="space-y-5">
+          <!-- Filter Bar -->
+          <div class="p-4 rounded-2xl bg-cinema-surface border border-cinema-border flex flex-col lg:flex-row gap-3">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" value="${f.search}" oninput="updateFeedFilter('search', this.value)" placeholder="Search LA, Bay Area, FX6, Drone, Commercial..." class="w-full bg-cinema-bg border border-cinema-border rounded-xl pl-10 pr-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+            </div>
+            <div class="flex flex-wrap sm:flex-nowrap gap-2.5">
+              <select onchange="updateFeedFilter('region', this.value)" class="bg-cinema-bg border border-cinema-border rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-400">
+                <option value="All">All CA Regions</option>
+                ${CA_REGIONS.map(r => `<option value="${r}" ${f.region === r ? 'selected' : ''}>${r}</option>`).join('')}
+              </select>
+              <select onchange="updateFeedFilter('projectType', this.value)" class="bg-cinema-bg border border-cinema-border rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-400">
+                <option value="All">All Project Types</option>
+                ${PROJECT_TYPES.map(t => `<option value="${t}" ${f.projectType === t ? 'selected' : ''}>${t}</option>`).join('')}
+              </select>
+              <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-cinema-bg border border-cinema-border text-xs text-slate-300 cursor-pointer select-none">
+                <input type="checkbox" ${f.hideRedFlags ? 'checked' : ''} onchange="updateFeedFilter('hideRedFlags', this.checked)" class="rounded accent-amber-400" />
+                Hide Red Flags
+              </label>
+            </div>
+          </div>
+
+          <!-- Results Count -->
+          <div class="flex items-center justify-between text-xs text-slate-400 px-1">
+            <span>Showing <strong class="text-white">${gigsWithAnalysis.length}</strong> California gigs matched to your gear & schedule</span>
+            <span>Pay floor: <strong class="text-amber-400">$${state.preferences.minPayFloor}/day</strong></span>
+          </div>
+
+          <!-- Gig Cards -->
+          <div class="grid grid-cols-1 gap-4">
+            ${gigsWithAnalysis.length === 0 ? `
+              <div class="p-10 rounded-2xl bg-cinema-surface border border-cinema-border text-center space-y-2">
+                <i data-lucide="film" class="w-8 h-8 text-slate-600 mx-auto"></i>
+                <p class="text-sm font-semibold text-white">No gigs match your current filters</p>
+                <p class="text-xs text-slate-400">Try clearing filters or click "Scan CA Gigs" in the header.</p>
+              </div>
+            ` : gigsWithAnalysis.map(({ gig, analysis }) => {
+              const scoreColor = analysis.score >= 80 ? 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30'
+                : analysis.score >= 55 ? 'text-amber-400 bg-amber-500/15 border-amber-500/30'
+                : 'text-rose-400 bg-rose-500/15 border-rose-500/30';
+
+              return `
+                <div class="p-5 rounded-2xl bg-cinema-surface border ${analysis.hasRedFlag ? 'border-rose-500/30' : 'border-cinema-border'} hover:border-slate-600 transition space-y-4">
+                  <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                    <div class="space-y-1.5">
+                      <div class="flex flex-wrap items-center gap-2">
+                        ${gig.urgent ? `<span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-amber-400 text-slate-950">Urgent</span>` : ''}
+                        <span class="px-2.5 py-0.5 text-[11px] font-medium rounded-full bg-slate-800 text-slate-300">${gig.projectType}</span>
+                        <span class="px-2.5 py-0.5 text-[11px] font-medium rounded-full bg-slate-800 text-sky-300">${gig.role}</span>
+                        ${analysis.flags.map(fl => `
+                          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                            <i data-lucide="alert-triangle" class="w-3 h-3"></i> ${fl.label}
+                          </span>
+                        `).join('')}
+                      </div>
+                      <h3 class="text-base font-bold text-white">${gig.title}</h3>
+                      <p class="text-xs text-slate-400">${gig.company} • ${gig.city} (${gig.region}) • Shoot: <strong class="text-slate-200">${formatDateShort(gig.date)}</strong></p>
+                    </div>
+
+                    <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
+                      <div class="px-3 py-1 rounded-xl border text-xs font-extrabold ${scoreColor}">
+                        ${analysis.score}% Match
+                      </div>
+                      <div class="text-sm font-bold ${gig.payRate === 0 ? 'text-rose-400' : 'text-white'}">
+                        ${gig.payRate === 0 ? 'Unpaid' : `$${gig.payRate}/day`}
+                      </div>
+                    </div>
+                  </div>
+
+                  <p class="text-xs text-slate-300 leading-relaxed">${gig.description}</p>
+
+                  <!-- Required Gear Pills & Action -->
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-cinema-border/70">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="text-[11px] text-slate-500 mr-1">Gear:</span>
+                      ${gig.requiredGear.map(gItem => {
+                        const owned = analysis.matchedGear.includes(gItem);
+                        return `<span class="px-2 py-0.5 text-[11px] rounded-lg border ${owned ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-slate-800/80 border-slate-700 text-slate-400'}">${owned ? '✓ ' : ''}${gItem}</span>`;
+                      }).join('')}
+                    </div>
+
+                    <div class="flex items-center gap-2 shrink-0">
+                      ${gig.status === 'Queued' ? `
+                        <button onclick="setView('queue')" class="px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/30 text-sky-300 text-xs font-semibold transition">
+                          In Approval Queue →
+                        </button>
+                      ` : `
+                        <button onclick="queueOrApplyGig('${gig.id}')" class="px-4 py-2 rounded-xl ${
+                          state.preferences.automationMode === 'auto'
+                            ? 'bg-emerald-400 hover:bg-emerald-300 text-slate-950'
+                            : 'bg-amber-400 hover:bg-amber-300 text-slate-950'
+                        } text-xs font-bold transition">
+                          ${state.preferences.automationMode === 'auto' ? 'Apply Now' : 'Queue Pitch'}
+                        </button>
+                      `}
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function updateFeedFilter(key, val) {
+      state.filtersUI[key] = val;
+      render();
+    }
+
+    // ==================== VIEW 3: APPROVAL QUEUE ====================
+    function renderApprovalQueue() {
+      const queued = state.gigs.filter(g => g.status === 'Queued');
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-white">Review & Approve Pitches (${queued.length})</h3>
+              <p class="text-xs text-slate-400">Tailored in your <strong class="text-amber-300">${state.profile.tone}</strong> voice with your best-fit reel attached.</p>
+            </div>
+            <span class="text-xs text-slate-400">Daily Limit: <strong class="text-white">${state.dailyAppsCount} / ${state.preferences.dailyLimit}</strong></span>
+          </div>
+
+          ${queued.length === 0 ? `
+            <div class="p-12 rounded-2xl bg-cinema-surface border border-cinema-border text-center space-y-3">
+              <i data-lucide="check-circle-2" class="w-10 h-10 text-emerald-400 mx-auto"></i>
+              <h4 class="font-bold text-white">Approval Queue is Clear</h4>
+              <p class="text-xs text-slate-400 max-w-sm mx-auto">Head over to the Gig Feed to queue new California shoots for review.</p>
+              <button onclick="setView('feed')" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition">Browse Gig Feed</button>
+            </div>
+          ` : queued.map(gig => {
+            const analysis = analyzeGig(gig);
+            if (!gig.pitch) gig.pitch = generateTemplatePitch(gig);
+            const bestReel = getBestReelForGig(gig);
+
+            return `
+              <div class="p-5 rounded-2xl bg-cinema-surface border border-cinema-border space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${analysis.score}% Match</span>
+                      <span class="text-xs text-slate-400">${gig.city} • ${formatDateShort(gig.date)} • <strong class="text-white">$${gig.payRate}/day</strong></span>
+                    </div>
+                    <h4 class="text-base font-bold text-white mt-1.5">${gig.title}</h4>
+                    <p class="text-xs text-slate-400">${gig.company} • Role: ${gig.role}</p>
+                  </div>
+                  <button id="regen-btn-${gig.id}" onclick="regeneratePitchForGig('${gig.id}')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cinema-elevated hover:bg-slate-800 border border-cinema-border text-xs font-medium text-amber-300 transition shrink-0">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Regenerate Pitch
+                  </button>
+                </div>
+
+                <!-- Auto-selected Reel -->
+                <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-cinema-bg border border-cinema-border text-xs">
+                  <i data-lucide="link" class="w-3.5 h-3.5 text-sky-400 shrink-0"></i>
+                  <span class="text-slate-400">Auto-Attached (${gig.projectType} Reel):</span>
+                  <span class="text-sky-300 truncate font-medium">${bestReel}</span>
+                </div>
+
+                <!-- Editable Cover Message -->
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-400 mb-1.5">Personalized Cover Message (Editable)</label>
+                  <textarea id="pitch-text-${gig.id}" rows="6" oninput="updatePitchDraft('${gig.id}', this.value)" class="w-full bg-cinema-bg border border-cinema-border rounded-xl p-3.5 text-xs text-slate-100 leading-relaxed focus:outline-none focus:border-amber-400">${gig.pitch}</textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-1">
+                  <button onclick="skipQueuedGig('${gig.id}')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">
+                    Skip
+                  </button>
+                  <button onclick="approveAndSendPitch('${gig.id}')" class="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-bold inline-flex items-center gap-1.5 transition">
+                    <i data-lucide="send" class="w-3.5 h-3.5"></i> Approve & Send
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function updatePitchDraft(gigId, val) {
+      const gig = state.gigs.find(g => g.id === gigId);
+      if (gig) {
+        gig.pitch = val;
+        saveState();
+      }
+    }
+
+    // ==================== VIEW 4: BOOKINGS & CRM ====================
+    function renderCRM() {
+      const tracked = state.gigs.filter(g => g.status !== 'New');
+      const filtered = state.crmFilterStage === 'All' ? tracked : tracked.filter(g => g.status === state.crmFilterStage);
+
+      return `
+        <div class="space-y-5">
+          <!-- Stage Filter Tabs -->
+          <div class="flex flex-wrap gap-2">
+            ${['All', ...PIPELINE_STAGES].map(stage => {
+              const count = stage === 'All' ? tracked.length : tracked.filter(g => g.status === stage).length;
+              const active = state.crmFilterStage === stage;
+              return `
+                <button onclick="setCRMFilter('${stage}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
+                  active
+                    ? 'bg-amber-400 text-slate-950 border-amber-400'
+                    : 'bg-cinema-surface text-slate-300 border-cinema-border hover:bg-cinema-elevated'
+                }">
+                  ${stage} <span class="opacity-75 ml-1">(${count})</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- CRM Cards -->
+          <div class="space-y-3">
+            ${filtered.length === 0 ? `
+              <div class="p-10 rounded-2xl bg-cinema-surface border border-cinema-border text-center text-xs text-slate-400">
+                No gigs in this stage yet.
+              </div>
+            ` : filtered.map(gig => {
+              const needsFollowUp = gig.status === 'Applied' && gig.appliedAt && gig.appliedAt <= offsetDate(-2);
+              return `
+                <div class="p-5 rounded-2xl bg-cinema-surface border border-cinema-border space-y-3">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <h4 class="font-bold text-white text-sm">${gig.title}</h4>
+                        ${needsFollowUp ? `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">Follow-up Due</span>` : ''}
+                      </div>
+                      <p class="text-xs text-slate-400 mt-0.5">${gig.company} • ${gig.city} • Shoot: ${formatDateShort(gig.date)} • $${gig.payRate}/day</p>
+                    </div>
+                    <select onchange="updateGigStatus('${gig.id}', this.value)" class="bg-cinema-bg border border-cinema-border rounded-xl px-3 py-2 text-xs font-semibold text-white focus:outline-none focus:border-amber-400">
+                      ${PIPELINE_STAGES.map(st => `<option value="${st}" ${gig.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                    </select>
+                  </div>
+
+                  <div>
+                    <input type="text" value="${(gig.notes || '').replace(/"/g, '&quot;')}" onchange="updateGigNotes('${gig.id}', this.value)" placeholder="Add producer notes, kit fee details, or follow-up reminders..." class="w-full bg-cinema-bg border border-cinema-border rounded-xl px-3.5 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function setCRMFilter(stage) {
+      state.crmFilterStage = stage;
+      render();
+    }
+
+    // ==================== VIEW 5: CONFLICT-FREE CALENDAR ====================
+    function renderCalendar() {
+      const now = new Date();
+      const target = new Date(now.getFullYear(), now.getMonth() + state.calendarMonthOffset, 1);
+      const year = target.getFullYear();
+      const month = target.getMonth();
+      const monthName = target.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      const firstDayIdx = target.getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayStr = offsetDate(0);
+
+      let cells = '';
+      for (let i = 0; i < firstDayIdx; i++) {
+        cells += `<div class="h-20 sm:h-24 rounded-xl bg-cinema-bg/30 border border-cinema-border/30"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const ev = state.calendarEvents.find(e => e.date === dateStr);
+        const isToday = dateStr === todayStr;
+
+        cells += `
+          <button onclick="openCalendarModal('${dateStr}')" class="h-20 sm:h-24 p-2 rounded-xl text-left flex flex-col justify-between border transition ${
+            ev
+              ? ev.type === 'booked'
+                ? 'bg-emerald-500/15 border-emerald-500/40 hover:bg-emerald-500/20'
+                : 'bg-amber-500/15 border-amber-500/40 hover:bg-amber-500/20'
+              : 'bg-cinema-surface border-cinema-border hover:border-slate-500'
+          }">
+            <span class="text-xs font-bold ${isToday ? 'px-1.5 py-0.5 rounded-md bg-amber-400 text-slate-950' : 'text-slate-300'}">${day}</span>
+            ${ev ? `
+              <div class="w-full">
+                <span class="block text-[10px] font-bold uppercase ${ev.type === 'booked' ? 'text-emerald-300' : 'text-amber-300'}">${ev.type}</span>
+                <span class="block text-[10px] text-slate-200 truncate">${ev.title}</span>
+              </div>
+            ` : ''}
+          </button>
+        `;
+      }
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <button onclick="changeCalendarMonth(-1)" class="p-2 rounded-xl bg-cinema-surface border border-cinema-border hover:bg-cinema-elevated text-slate-300">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <h3 class="text-base font-bold text-white min-w-[160px] text-center">${monthName}</h3>
+              <button onclick="changeCalendarMonth(1)" class="p-2 rounded-xl bg-cinema-surface border border-cinema-border hover:bg-cinema-elevated text-slate-300">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div class="flex items-center gap-4 text-xs">
+              <span class="flex items-center gap-1.5 text-emerald-300"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Booked (Blocks Gigs)</span>
+              <span class="flex items-center gap-1.5 text-amber-300"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> On Hold</span>
+            </div>
+          </div>
+
+          <p class="text-xs text-slate-400">Click any date to add or edit a shoot/hold. Any Gig Feed listing overlapping a <strong class="text-emerald-300">Booked</strong> date is automatically flagged.</p>
+
+          <div class="grid grid-cols-7 gap-2 text-center text-[11px] font-semibold text-slate-500">
+            <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+          </div>
+          <div class="grid grid-cols-7 gap-2">
+            ${cells}
+          </div>
+        </div>
+      `;
+    }
+
+    function changeCalendarMonth(delta) {
+      state.calendarMonthOffset += delta;
+      render();
+    }
+
+    function openCalendarModal(dateStr) {
+      const ev = state.calendarEvents.find(e => e.date === dateStr);
+      document.getElementById('cal-modal-date').value = dateStr;
+      document.getElementById('cal-modal-title').textContent = `Schedule — ${formatDateShort(dateStr)}`;
+      document.getElementById('cal-modal-label').value = ev ? ev.title : '';
+      document.getElementById('cal-modal-type').value = ev ? ev.type : 'booked';
+      const delBtn = document.getElementById('cal-modal-delete');
+      if (ev) delBtn.classList.remove('hidden');
+      else delBtn.classList.add('hidden');
+      document.getElementById('calendar-modal').classList.remove('hidden');
+      document.getElementById('calendar-modal').classList.add('flex');
+    }
+
+    function closeCalendarModal() {
+      document.getElementById('calendar-modal').classList.add('hidden');
+      document.getElementById('calendar-modal').classList.remove('flex');
+    }
+
+    function saveCalendarEvent() {
+      const dateStr = document.getElementById('cal-modal-date').value;
+      const title = document.getElementById('cal-modal-label').value.trim() || 'Booked Shoot';
+      const type = document.getElementById('cal-modal-type').value;
+      const idx = state.calendarEvents.findIndex(e => e.date === dateStr);
+      if (idx >= 0) {
+        state.calendarEvents[idx].title = title;
+        state.calendarEvents[idx].type = type;
+      } else {
+        state.calendarEvents.push({ id: `cal-${Date.now()}`, date: dateStr, title, type, gigId: null });
+      }
+      saveState();
+      closeCalendarModal();
+      render();
+      showToast(`Saved ${type} date on ${formatDateShort(dateStr)}.`, 'success');
+    }
+
+    function deleteCalendarEvent() {
+      const dateStr = document.getElementById('cal-modal-date').value;
+      state.calendarEvents = state.calendarEvents.filter(e => e.date !== dateStr);
+      saveState();
+      closeCalendarModal();
+      render();
+      showToast('Removed calendar entry.', 'info');
+    }
+
+    // ==================== VIEW 6: PROFILE, GEAR & FILTERS ====================
+    function renderProfile() {
+      const p = state.profile;
+      const prefs = state.preferences;
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Left Column: Crew Profile & Reels -->
+          <div class="space-y-6">
+            <div class="p-5 rounded-2xl bg-cinema-surface border border-cinema-border space-y-4">
+              <h3 class="font-bold text-white text-sm flex items-center gap-2">
+                <i data-lucide="user" class="w-4 h-4 text-amber-400"></i> Crew Profile & Voice
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Full Name</label>
+                  <input type="text" value="${p.name}" onchange="updateProfileField('name', this.value)" class="w-full bg-cinema-bg border border-cinema-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Pitch Voice / Tone</label>
+                  <select onchange="updateProfileField('tone', this.value)" class="w-full bg-cinema-bg border border-cinema-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+                    ${['Concise', 'Friendly', 'Technical'].map(t => `<option value="${t}" ${p.tone === t ? 'selected' : ''}>${t}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Bio / Writing Sample</label>
+                <textarea rows="3" onchange="updateProfileField('bio', this.value)" class="w-full bg-cinema-bg border border-cinema-border rounded-xl p-3 text-xs text-white focus:outline-none focus:border-amber-400">${p.bio}</textarea>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Day Rate ($)</label>
+                  <input type="number" value="${p.dayRate}" onchange="updateProfileField('dayRate', Number(this.value))" class="w-full bg-cinema-bg border border-cinema-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Half-Day Rate ($)</label>
+                  <input type="number" value="${p.halfDayRate}" onchange="updateProfileField('halfDayRate', Number(this.value))" class="w-full bg-cinema-bg border border-cinema-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-2">Your Crew Roles</label>
+                <div class="flex flex-wrap gap-2">
+                  ${ALL_ROLES.map(role => {
+                    const active = p.roles.includes(role);
+                    return `<button onclick="toggleArrayItem(state.profile.roles, '${role}')" class="px-3 py-1.5 rounded-xl text-xs font-medium border transition ${
+                      active ? 'bg-amber-400/20 border-amber-400 text-amber-300' : 'bg-cinema-bg border-cinema-border text-slate-400'
+                    }">${role}</button>`;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Categorized Reel Links -->
+            <div class="p-5 rounded-2xl bg-cinema-surface border border-cinema-border space-y-3">
+              <h3 class="font-bold text-white text-sm flex items-center gap-2">
+                <i data-lucide="video" class="w-4 h-4 text-sky-400"></i> Categorized Reel Links
+              </h3>
+              <p class="text-xs text-slate-400">SetPilot automatically attaches the matching reel for each gig type.</p>
+              ${['Commercial', 'Wedding', 'Music Video', 'Documentary', 'Corporate'].map(cat => `
+                <div class="flex items-center gap-2">
+                  <span class="text-xs text-slate-400 w-24 shrink-0">${cat}</span>
+                  <input type="url" value="${p.reels[cat] || ''}" onchange="updateReelLink('${cat}', this.value)" placeholder="https://vimeo.com/..." class="flex-1 bg-cinema-bg border border-cinema-border rounded-xl px-3 py-1.5 text-xs text-sky-300 focus:outline-none focus:border-amber-400" />
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Right Column: Gear Locker & Search Guardrails -->
+          <div class="space-y-6">
+            <!-- Gear Locker -->
+            <div class="p-5 rounded-2xl bg-cinema-surface border border-cinema-border space-y-4">
+              <h3 class="font-bold text-white text-sm flex items-center gap-2">
+                <i data-lucide="camera" class="w-4 h-4 text-emerald-400"></i> Gear Locker (Powers Smart Matching)
+              </h3>
+              <div class="flex gap-2">
+                <input id="new-gear-input" type="text" placeholder="Add camera, lens, drone, or audio gear..." class="flex-1 bg-cinema-bg border border-cinema-border rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" onkeydown="if(event.key==='Enter') addGearItem()" />
+                <button onclick="addGearItem()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition">Add</button>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${p.gear.map((item, idx) => `
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cinema-bg border border-cinema-border text-xs text-slate-200">
+                    ${item}
+                    <button onclick="removeGearItem(${idx})" class="text-slate-500 hover:text-rose-400">
+                      <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Search Filters & Guardrails -->
+            <div class="p-5 rounded-2xl bg-cinema-surface border border-cinema-border space-y-4">
+              <h3 class="font-bold text-white text-sm flex items-center gap-2">
+                <i data-lucide="shield-check" class="w-4 h-4 text-purple-400"></i> Search Filters & Guardrails
+              </h3>
+              <div>
+                <label class="block text-xs text-slate-400 mb-2">Preferred California Regions</label>
+                <div class="flex flex-wrap gap-2">
+                  ${CA_REGIONS.map(reg => {
+                    const active = prefs.regions.includes(reg);
+                    return `<button onclick="toggleArrayItem(state.preferences.regions, '${reg}')" class="px-3 py-1.5 rounded-xl text-xs font-medium border transition ${
+                      active ? 'bg-sky-500/20 border-sky-400 text-sky-300' : 'bg-cinema-bg border-cinema-border text-slate-400'
+                    }">${reg}</button>`;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Minimum Pay Floor ($/day)</label>
+                  <input type="number" value="${prefs.minPayFloor}" onchange="updatePrefField('minPayFloor', Number(this.value))" class="w-full bg-cinema-bg border border-cinema-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Max Travel Radius (mi)</label>
+                  <input type="number" value="${prefs.maxTravelMiles}" onchange="updatePrefField('maxTravelMiles', Number(this.value))" class="w-full bg-cinema-bg border border-cinema-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400" />
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                  <span class="text-slate-400">Daily Application Limit</span>
+                  <span class="font-bold text-amber-400">${prefs.dailyLimit} apps / day</span>
+                </div>
+                <input type="range" min="1" max="20" value="${prefs.dailyLimit}" oninput="updatePrefField('dailyLimit', Number(this.value))" class="w-full accent-amber-400" />
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateProfileField(key, val) {
+      state.profile[key] = val;
+      saveState();
+      showToast('Profile saved.', 'info');
+    }
+
+    function updateReelLink(cat, val) {
+      state.profile.reels[cat] = val;
+      saveState();
+    }
+
+    function updatePrefField(key, val) {
+      state.preferences[key] = val;
+      saveState();
+      render();
+    }
+
+    function toggleArrayItem(arr, val) {
+      const idx = arr.indexOf(val);
+      if (idx >= 0) arr.splice(idx, 1);
+      else arr.push(val);
+      saveState();
+      render();
+    }
+
+    function addGearItem() {
+      const input = document.getElementById('new-gear-input');
+      const val = input.value.trim();
+      if (!val) return;
+      state.profile.gear.push(val);
+      input.value = '';
+      saveState();
+      render();
+      showToast(`Added "${val}" to Gear Locker.`, 'success');
+    }
+
+    function removeGearItem(idx) {
+      state.profile.gear.splice(idx, 1);
+      saveState();
+      render();
+    }
+
+    // ==================== SETTINGS & BACKUP ====================
+    function openSettingsModal() {
+      const key = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
+      document.getElementById('settings-gemini-key').value = key;
+      updateApiKeyStatusUI();
+      document.getElementById('settings-modal').classList.remove('hidden');
+      document.getElementById('settings-modal').classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.add('hidden');
+      document.getElementById('settings-modal').classList.remove('flex');
+    }
+
+    function updateApiKeyStatusUI() {
+      const badge = document.getElementById('api-key-status');
+      const hasKey = Boolean(localStorage.getItem(GEMINI_KEY_STORAGE));
+      if (hasKey) {
+        badge.textContent = 'Gemini 2.5 Flash Active';
+        badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      } else {
+        badge.textContent = 'Using Built-in AI Templates';
+        badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400';
+      }
+    }
+
+    function saveGeminiKey() {
+      const val = document.getElementById('settings-gemini-key').value.trim();
+      if (!val) return showToast('Please enter a valid API key.', 'warning');
+      localStorage.setItem(GEMINI_KEY_STORAGE, val);
+      updateApiKeyStatusUI();
+      showToast('Gemini API key saved locally.', 'success');
+    }
+
+    function clearGeminiKey() {
+      localStorage.removeItem(GEMINI_KEY_STORAGE);
+      document.getElementById('settings-gemini-key').value = '';
+      updateApiKeyStatusUI();
+      showToast('API key cleared. Using built-in pitch templates.', 'info');
+    }
+
+    function exportStateJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `setpilot-backup-${offsetDate(0)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup exported as JSON.', 'success');
+    }
+
+    function importStateJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!imported.gigs || !imported.profile) throw new Error('Invalid format');
+          state = imported;
+          saveState();
+          render();
+          closeSettingsModal();
+          showToast('Backup imported successfully!', 'success');
+        } catch (err) {
+          showToast('Invalid JSON backup file.', 'warning');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ==================== MODALS & TOASTS ====================
+    function confirmAction(message, callback) {
+      document.getElementById('confirm-modal-message').textContent = message;
+      pendingConfirmCallback = callback;
+      document.getElementById('confirm-modal-ok').onclick = () => {
+        closeConfirmModal();
+        if (pendingConfirmCallback) pendingConfirmCallback();
+      };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+      document.getElementById('confirm-modal').classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      document.getElementById('confirm-modal').classList.remove('flex');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-500/20 border-emerald-500/40 text-emerald-200',
+        warning: 'bg-amber-500/20 border-amber-500/40 text-amber-200',
+        info: 'bg-cinema-elevated border-cinema-border text-slate-100'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border backdrop-blur-md shadow-xl text-xs font-medium animate-fade-in ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s';
+        setTimeout(() => toast.remove(), 250);
+      }, 3200);
+    }
+
+    // ==================== MAIN RENDER ====================
+    function render() {
+      renderNavigation();
+
+      const titles = {
+        dashboard: ['Dashboard', 'Spend your time shooting, not scrolling.'],
+        feed: ['California Gig Feed', 'Smart-matched to your gear, rates, and availability.'],
+        queue: ['Approval Queue', 'Review AI-crafted pitches before they go out.'],
+        crm: ['Bookings & Pipeline', 'Track replies, holds, bookings, and follow-ups.'],
+        calendar: ['Conflict-Free Calendar', 'Prevent double bookings across all CA shoots.'],
+        profile: ['Profile, Gear & Filters', 'Configure your kit, rates, and automation guardrails.']
+      };
+      const [title, subtitle] = titles[state.currentView] || titles.dashboard;
+      document.getElementById('page-title').textContent = title;
+      document.getElementById('page-subtitle').textContent = subtitle;
+
+      const container = document.getElementById('app-content');
+      if (state.currentView === 'dashboard') container.innerHTML = renderDashboard();
+      else if (state.currentView === 'feed') container.innerHTML = renderGigFeed();
+      else if (state.currentView === 'queue') container.innerHTML = renderApprovalQueue();
+      else if (state.currentView === 'crm') container.innerHTML = renderCRM();
+      else if (state.currentView === 'calendar') container.innerHTML = renderCalendar();
+      else if (state.currentView === 'profile') container.innerHTML = renderProfile();
+
+      lucide.createIcons();
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      render();
+    });
+  </script>
+</body>
+</html>
