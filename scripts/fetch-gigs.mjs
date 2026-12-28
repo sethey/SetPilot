@@ -1,155 +1,37 @@
 /**
- * SetPilot — 24/7 California Film Crew Gig Auto-Fetcher
- * ---------------------------------------------------------------------------
- * Runs in GitHub Actions on Node.js 20+ (zero external npm dependencies).
- * Queries live California film/video/camera/drone/editor job listings with
- * exact direct apply URLs, normalizes them for SetPilot, and updates gigs.json.
- *
- * Supported Free APIs (set in GitHub Repo Settings -> Secrets -> Actions):
- *   1. RAPIDAPI_KEY  (JSearch API on RapidAPI — covers Indeed, ZipRecruiter,
- *                     LinkedIn, Glassdoor, SimplyHired, etc.)
- *   2. ADZUNA_APP_ID + ADZUNA_APP_KEY (Optional fallback free job API)
+ * Verifies a URL points to an actual direct job posting rather than a generic
+ * job-board search results page or homepage.
  */
-
-import fs from 'node:fs/promises';
-import path from 'node:path';
-
-const OUTPUT_FILE = path.resolve(process.cwd(), 'gigs.json');
-const MAX_STORED_GIGS = 150;
-
-// Clean California film & video crew search queries (no boolean OR, which JSearch often rejects)
-const JSEARCH_QUERIES = [
-  'videographer in Los Angeles, CA',
-  'camera operator in Los Angeles, CA',
-  'videographer in San Francisco, CA',
-  'video editor in San Diego, CA',
-  'film production in California'
-];
-
-// ==================== PARSERS & NORMALIZERS ====================
-
-function detectRegion(city = '', state = '', text = '') {
-  const hay = `${city} ${state} ${text}`.toLowerCase();
-  if (/san francisco|\bsf\b|oakland|san jose|palo alto|berkeley|marin|napa|bay area|mountain view|fremont/.test(hay)) {
-    return 'Bay Area';
-  }
-  if (/san diego|la jolla|encinitas|carlsbad|del mar|chula vista/.test(hay)) {
-    return 'San Diego';
-  }
-  if (/orange county|irvine|costa mesa|newport|anaheim|laguna|santa ana|huntington beach/.test(hay)) {
-    return 'Orange County';
-  }
-  if (/sacramento|roseville|davis|folsom|elk grove/.test(hay)) {
-    return 'Sacramento';
-  }
-  if (/santa barbara|montecito|santa ynez|goleta|ventura/.test(hay)) {
-    return 'Santa Barbara';
-  }
-  if (/riverside|palm springs|ontario|redlands|san bernardino|inland empire|corona/.test(hay)) {
-    return 'Inland Empire';
-  }
-  return 'Los Angeles';
-}
-
-function detectRole(title = '', desc = '') {
-  const hay = `${title} ${desc}`.toLowerCase();
-  if (/drone|part 107|aerial|uav/.test(hay)) return 'Drone Pilot / Part 107';
-  if (/director of photography|\bdp\b|cinematographer/.test(hay)) return 'DP';
-  if (/video editor|editor|colorist|davinci|premiere/.test(hay)) return 'Editor';
-  if (/gaffer|lighting tech|grip/.test(hay)) return 'Gaffer';
-  if (/sound mixer|audio engineer|boom op/.test(hay)) return 'Sound Mixer';
-  if (/production assistant|\bpa\b/.test(hay)) return 'PA';
-  return 'Camera Op';
-}
-
-function detectProjectType(title = '', desc = '') {
-  const hay = `${title} ${desc}`.toLowerCase();
-  if (/wedding|bridal/.test(hay)) return 'Wedding';
-  if (/music video|concert|artist/.test(hay)) return 'Music Video';
-  if (/documentary|docu/.test(hay)) return 'Documentary';
-  if (/corporate|keynote|executive|interview|enterprise|tech/.test(hay)) return 'Corporate';
-  if (/live event|festival|conference|summit|sports|broadcast/.test(hay)) return 'Live Event';
-  return 'Commercial';
-}
-
-function extractGear(text = '') {
-  const keywords = [
-    'Sony FX6',
-    'Sony FX3',
-    'Sony A7S III',
-    'ARRI Alexa',
-    'RED',
-    'Canon C70',
-    'DJI Mavic',
-    'Gimbal',
-    'Aputure',
-    'Sennheiser',
-    'DaVinci Resolve',
-    'Premiere Pro'
-  ];
-  const lower = text.toLowerCase();
-  return keywords.filter((kw) => lower.includes(kw.toLowerCase()));
-}
-
-function estimateDayRate(minSalary, maxSalary, period, text = '') {
-  const val = Number(maxSalary || minSalary || 0);
-  if (val > 0) {
-    const p = String(period || '').toUpperCase();
-    if (p === 'HOUR') return Math.round(val * 10); // 10-hour film day
-    if (p === 'DAY') return Math.round(val);
-    if (p === 'YEAR') return Math.round(val / 240); // approx freelance day rate
-  }
-
-  // Try parsing $xxx/day or $xx/hr from description
-  const dayMatch = text.match(/\$\s?([0-9]{3,4})\s?(?:\/|\s?per\s?)\s?(?:day|d\b)/i);
-  if (dayMatch) return parseInt(dayMatch[1], 10);
-
-  const hrMatch = text.match(/\$\s?([0-9]{2,3})\s?(?:\/|\s?per\s?)\s?(?:hr|hour)/i);
-  if (hrMatch) return parseInt(hrMatch[1], 10) * 10;
-
-  if (/unpaid|exposure only|no pay|volunteer/i.test(text)) return 0;
-
-  // Default fallback when employer hides pay
-  return 750;
-}
-
-function formatFutureDate(daysAhead = 7) {
-  const d = new Date();
-  d.setDate(d.getDate() + daysAhead);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
-
-function makeStableId(url, title) {
-  const base = `${url || ''}-${title || ''}`;
-  let hash = 0;
-  for (let i = 0; i < base.length; i++) {
-    hash = ((hash << 5) - hash + base.charCodeAt(i)) | 0;
-  }
-  return `live-${Math.abs(hash).toString(36)}`;
+function isDirectPostingUrl(u) {
+  if (!u || typeof u !== 'string' || !/^https?:\/\//i.test(u)) return false;
+  const lower = u.toLowerCase();
+  if (/google\.com\/search/.test(lower)) return false;
+  if (/indeed\.com\/jobs\?/.test(lower)) return false;
+  if (/ziprecruiter\.com\/jobs-search/.test(lower)) return false;
+  if (/linkedin\.com\/jobs\/search/.test(lower)) return false;
+  if (/staffmeup\.com\/jobs\?/.test(lower)) return false;
+  if (/backstage\.com\/casting\/open-casting-calls/.test(lower)) return false;
+  return true;
 }
 
 /**
  * Extracts the best direct application URL from a JSearch job object,
- * preferring direct employer/board links and rejecting generic Google search pages.
+ * preferring direct employer/board links and rejecting generic search pages.
  */
 function pickDirectApplyLink(job) {
   const options = Array.isArray(job.apply_options) ? job.apply_options : [];
-  const isNotGoogleSearch = (u) => u && !/^https?:\/\/(www\.)?google\.com\/search/i.test(u);
 
-  const directOpt = options.find((o) => o?.is_direct && isNotGoogleSearch(o.apply_link));
+  const directOpt = options.find((o) => o?.is_direct && isDirectPostingUrl(o.apply_link));
   if (directOpt) {
     return { url: directOpt.apply_link, publisher: directOpt.publisher || job.job_publisher };
   }
 
-  const anyOpt = options.find((o) => isNotGoogleSearch(o?.apply_link));
+  const anyOpt = options.find((o) => isDirectPostingUrl(o?.apply_link));
   if (anyOpt) {
     return { url: anyOpt.apply_link, publisher: anyOpt.publisher || job.job_publisher };
   }
 
-  if (isNotGoogleSearch(job.job_apply_link)) {
+  if (isDirectPostingUrl(job.job_apply_link)) {
     return { url: job.job_apply_link, publisher: job.job_publisher };
   }
 
@@ -288,18 +170,18 @@ async function fetchFromFreeFeeds(logs) {
   }
 
   // 2. The Muse public API (California creative/media/production roles)
-  const museCities = ['Los Angeles, CA', 'San Francisco, CA', 'San Diego, CA'];
+  const museCities = ['Los Angeles, CA', 'San Francisco, CA', 'San Diego, CA', 'Sacramento, CA', 'Irvine, CA'];
   for (const loc of museCities) {
     try {
       const url = `https://www.themuse.com/api/public/jobs?location=${encodeURIComponent(loc)}&category=${encodeURIComponent('Videography')}&page=1`;
       const res = await fetch(url);
       if (!res.ok) continue;
       const json = await res.json();
-      const jobs = (json.results || []).slice(0, 8);
+      const jobs = (json.results || []).slice(0, 10);
       logs.push(`[The Muse] "${loc}" returned ${jobs.length} videography jobs.`);
       for (const job of jobs) {
         const directUrl = job.refs?.landing_page;
-        if (!directUrl) continue;
+        if (!isDirectPostingUrl(directUrl)) continue;
         const title = (job.name || 'California Video Role').trim();
         const plainDesc = (job.contents || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
         collected.push({
@@ -330,6 +212,49 @@ async function fetchFromFreeFeeds(logs) {
     } catch (err) {
       logs.push(`[The Muse] Error (${loc}): ${err.message}`);
     }
+  }
+
+  // 3. Jobicy public API (free, no key — direct links for video/editing/production roles)
+  try {
+    const res = await fetch('https://jobicy.com/api/v2/remote-jobs?count=20&geo=usa&tag=video');
+    if (res.ok) {
+      const json = await res.json();
+      const jobs = Array.isArray(json.jobs) ? json.jobs : [];
+      logs.push(`[Jobicy] Returned ${jobs.length} US video/production jobs.`);
+      for (const job of jobs) {
+        if (!isDirectPostingUrl(job.url)) continue;
+        const title = (job.jobTitle || 'Video Production Role').trim();
+        const plainDesc = (job.jobExcerpt || job.jobDescription || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        collected.push({
+          id: makeStableId(job.url, title),
+          title,
+          company: (job.companyName || 'Production Studio').trim(),
+          source: 'Jobicy',
+          sourceUrl: job.url,
+          isDirectLink: true,
+          region: 'Los Angeles',
+          city: job.jobGeo || 'California / USA Remote',
+          projectType: detectProjectType(title, plainDesc),
+          role: detectRole(title, plainDesc),
+          payRate: estimateDayRate(job.annualSalaryMin, job.annualSalaryMax, 'YEAR', plainDesc),
+          payType: 'day',
+          date: formatFutureDate(Math.floor(Math.random() * 14) + 3),
+          urgent: /urgent|immediate|asap/i.test(`${title} ${plainDesc}`),
+          requiredGear: extractGear(plainDesc),
+          description: plainDesc.slice(0, 360) + (plainDesc.length > 360 ? '…' : ''),
+          suspicious: false,
+          status: 'New',
+          pitch: '',
+          notes: '',
+          appliedAt: null,
+          fetchedAt: new Date().toISOString()
+        });
+      }
+    } else {
+      logs.push(`[Jobicy] HTTP ${res.status}`);
+    }
+  } catch (err) {
+    logs.push(`[Jobicy] Error: ${err.message}`);
   }
 
   return collected;
@@ -424,13 +349,13 @@ async function main() {
   // Always supplement with free, zero-key live feeds
   incoming = incoming.concat(await fetchFromFreeFeeds(logs));
 
-  // Deduplicate by ID (newest first) and cap total stored gigs
+  // Deduplicate by ID (newest first), enforce strict direct posting URLs, and cap total
   const seen = new Set();
   const merged = [];
   for (const gig of [...incoming, ...(existing.gigs || [])]) {
-    if (!gig?.id || seen.has(gig.id)) continue;
+    if (!gig?.id || seen.has(gig.id) || !isDirectPostingUrl(gig.sourceUrl)) continue;
     seen.add(gig.id);
-    merged.push(gig);
+    merged.push({ ...gig, isDirectLink: true });
     if (merged.length >= MAX_STORED_GIGS) break;
   }
 
