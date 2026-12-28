@@ -600,353 +600,10 @@
       const bookedDate2 = offsetDate(12);
       const holdDate1 = offsetDate(8);
 
-      const starterGigs = [
-        {
-          id: 'gig-1',
-          title: 'EV Automotive Commercial — Camera Op + Gimbal',
-          company: 'Pacific Frame Productions',
-          source: 'Staff Me Up',
-          region: 'Los Angeles',
-          city: 'Culver City, CA',
-          projectType: 'Commercial',
-          role: 'Camera Op',
-          payRate: 1100,
-          payType: 'day',
-          date: offsetDate(3),
-          urgent: true,
-          requiredGear: ['Sony FX6', 'DJI RS4 Pro Gimbal'],
-          description: 'Need an experienced Camera Op with FX6 + gimbal for a fast-paced 1-day electric vehicle commercial in Culver City. Meals & parking covered.',
-          suspicious: false,
-          status: 'Queued',
-          pitch: '',
-          notes: 'Urgent shoot! High pay.',
-          appliedAt: null
-        },
-        {
-          id: 'gig-2',
-          title: 'Aerial Coastal B-Roll — Part 107 Drone Pilot',
-          company: 'Golden Gate Media',
-          source: 'Indeed',
-          region: 'Bay Area',
-          city: 'San Francisco, CA',
-          projectType: 'Documentary',
-          role: 'Drone Pilot / Part 107',
-          payRate: 950,
-          payType: 'day',
-          date: offsetDate(2),
-          urgent: true,
-          requiredGear: ['DJI Mavic 3 Pro Cine (Part 107)'],
-          description: 'Last-minute sunrise & sunset coastal aerials along Marin Headlands and SF Bay for a climate documentary. Must hold active Part 107.',
-          suspicious: false,
-          status: 'New',
-          pitch: '',
-          notes: '',
-          appliedAt: null
-        },
-        {
-          id: 'gig-3',
-          title: 'Biotech Founder Profile — DP w/ Lighting',
-          company: 'Torrey Pines Creative',
-          source: 'ProductionHUB',
-          region: 'San Diego',
-          city: 'La Jolla, CA',
-          projectType: 'Corporate',
-          role: 'DP',
-          payRate: 1000,
-          payType: 'day',
-          date: offsetDate(7),
-          urgent: false,
-          requiredGear: ['Sony FX6', 'Aputure 600d Pro', 'Sennheiser MKH 416 Boom'],
-          description: 'Two-camera executive interview and lab B-roll in La Jolla. Looking for a DP who owns Sony cinema glass and clean key lighting.',
-          suspicious: false,
-          status: 'Queued',
-          pitch: '',
-          notes: '',
-          appliedAt: null
-        },
-        {
-          id: 'gig-4',
-          title: 'Indie Pop Music Video — Director of Photography',
-          company: 'Silverlake Sound & Vision',
-          source: 'Backstage',
-          region: 'Los Angeles',
-          city: 'Echo Park, CA',
-          projectType: 'Music Video',
-          role: 'DP',
-          payRate: 900,
-          payType: 'day',
-          date: offsetDate(5),
-          urgent: false,
-          requiredGear: ['Sony FX6', 'Sony G-Master 24-70mm f/2.8'],
-          description: 'Stylized night exterior + studio performance shoot for an indie pop artist. Great crew and full G&E truck on site.',
-          suspicious: false,
-          status: 'New',
-          pitch: '',
-          notes: '',
-          appliedAt: null
-        },
-        {
-          id: 'gig-5',
-          title: 'Luxury Vineyard Wedding — Lead Videographer',
-          company: 'Montecito Film Co.',
-          source: 'Indeed',
-          region: 'Santa Barbara',
-          city: 'Santa Ynez, CA',
-          projectType: 'Wedding',
-          role: 'Camera Op',
-          payRate: 850,
-          payType: 'day',
-          date: offsetDate(10),
-          urgent: false,
-          requiredGear: ['Sony A7S III', 'DJI Mavic 3 Pro Cine (Part 107)'],
-          description: '10-hour vineyard wedding coverage in Santa Ynez. Raw footage handoff only—no editing required. Travel stipend included.',
-          suspicious: false,
-          status: 'New',
-          pitch: '',
-          notes: '',
-          appliedAt: null
-        },
-        {
-          id: 'gig-6',
-          title: 'URGENT: Crypto Conference Shoot — Exposure Only!',
-          company: 'Stealth Web3 Collective',
-          source: 'Craigslist',
-          region: 'Los Angeles',
-          city: 'Downtown LA, CA',
-          projectType: 'Live Event',
-          role: 'Camera Op',
-          payRate: 0,
-          payType: 'day',
-          date: offsetDate(4),
-          urgent: false,
-          requiredGear: ['Sony FX6'],
-          description: 'Unpaid passion project / exposure opportunity! Bring your own 4K cinema camera and audio gear for 12 hours.',
-          suspicious: false,
-          status: 'New',
-          pitch: '',
-          notes: '',
-          appliedAt: null
-        },
-        {
-          id: 'gig-7',
-          title: 'Full-Day Commercial + Editing — $200 Flat',
-          company: 'QuickFlip Marketing',
-          source: 'Craigslist',
-          region: 'Inland Empire',
-          city: 'Riverside, CA',
-          projectType: 'Commercial',
-          role: 'DP',
-          payRate: 200,
-          payType: 'day',
-          date: offsetDate(6),
-          urgent: false,
-          requiredGear: ['Sony FX6', 'Aputure 600d Pro', 'DaVinci Resolve Studio'],
-          description: 'Need someone to shoot 10 hours with full cinema kit, drone, and deliver 5 edited reels within 48 hours. Budget is firm at $200 total.',
-          suspicious: false,
-          status: 'New',
-          pitch: '',
-          notes: '',
-          appliedAt: null
-        },
-        {
-          id: 'gig-8',
-          title: 'Mystery Feature Film — Send Gear Serial #s to Apply',
-          company: 'Unverified Production LLC',
-          source: 'Craigslist',
-          region: 'Los Angeles',
-          city: 'Hollywood, CA',
-          projectType: 'Commercial',
-          role: 'DP',
-          payRate: 1500,
-          payType: 'day',
-          date: offsetDate(9),
-          urgent: false,
-          requiredGear: ['Sony FX6'],
-          description: 'Vague scope. No call sheet or company website provided. Must wire refundable equipment deposit before set location is revealed.',
-          suspicious: true,
-          status: 'New',
-          pitch: '',
-          notes: '',
-          appliedAt: null
-        },
-        {
-          id: 'gig-9',
-          title: 'Coastal Roasters Brand Spot — DP',
-          company: 'Sunbreak Studios',
-          source: 'Mandy',
-          region: 'Orange County',
-          city: 'Costa Mesa, CA',
-          projectType: 'Commercial',
-          role: 'DP',
-          payRate: 1050,
-          payType: 'day',
-          date: offsetDate(14),
-          urgent: false,
-          requiredGear: ['Sony FX6', 'Aputure 600d Pro'],
-          description: 'Warm, tactile tabletop and lifestyle coffee commercial in Costa Mesa. Agency producer on set.',
-          suspicious: false,
-          status: 'Replied',
-          pitch: 'Hi Sunbreak team — I shoot a lot of tabletop and lifestyle commercials across OC/LA with my FX6 and Aputure 600d Pro. Attached my commercial reel. Happy to send my full kit list!',
-          notes: 'Producer Maya replied! Asked for kit fee breakdown. Follow up today.',
-          appliedAt: offsetDate(-2)
-        },
-        {
-          id: 'gig-10',
-          title: 'Silicon Valley AI Documentary — B-Cam Op',
-          company: 'Bayfront Docs',
-          source: 'Staff Me Up',
-          region: 'Bay Area',
-          city: 'Palo Alto, CA',
-          projectType: 'Documentary',
-          role: 'Camera Op',
-          payRate: 850,
-          payType: 'day',
-          date: offsetDate(16),
-          urgent: false,
-          requiredGear: ['Sony FX6', 'Sony G-Master 24-70mm f/2.8'],
-          description: 'Verite-style documentary following startup engineers in Palo Alto. Need nimble B-Cam operator matching A-Cam FX6.',
-          suspicious: false,
-          status: 'Applied',
-          pitch: 'Hey Bayfront Docs, I own an FX6 + GM 24-70 and love verite doc work. Here is my documentary reel—would love to jump on B-Cam.',
-          notes: 'Applied 3 days ago. Follow up if no reply by tomorrow.',
-          appliedAt: offsetDate(-3)
-        },
-        {
-          id: 'gig-11',
-          title: 'State Capitol Policy Summit — Multi-Cam Op',
-          company: 'Capitol Broadcast Group',
-          source: 'ZipRecruiter',
-          region: 'Sacramento',
-          city: 'Sacramento, CA',
-          projectType: 'Live Event',
-          role: 'Camera Op',
-          payRate: 750,
-          payType: 'day',
-          date: offsetDate(11),
-          urgent: false,
-          requiredGear: ['Sony A7S III'],
-          description: 'Live switched 3-camera corporate summit in downtown Sacramento. Gear provided or bring Sony B-cam for kit bump.',
-          suspicious: false,
-          status: 'New',
-          pitch: '',
-          notes: '',
-          appliedAt: null
-        },
-        {
-          id: 'gig-12',
-          title: 'Surf Apparel Lookbook — Drone + Water/Beach Cam',
-          company: 'Encinitas Collective',
-          source: 'ProductionHUB',
-          region: 'San Diego',
-          city: 'Encinitas, CA',
-          projectType: 'Commercial',
-          role: 'Drone Pilot / Part 107',
-          payRate: 900,
-          payType: 'day',
-          date: offsetDate(12),
-          urgent: false,
-          requiredGear: ['DJI Mavic 3 Pro Cine (Part 107)', 'Sony A7S III'],
-          description: 'Golden hour beach campaign in Encinitas. Need Part 107 pilot with Mavic 3 Pro Cine for tracking shots.',
-          suspicious: false,
-          status: 'New',
-          pitch: '',
-          notes: '',
-          appliedAt: null
-        },
-        {
-          id: 'gig-13',
-          title: 'Short-Form Documentary Editor (Remote / LA)',
-          company: 'Westside Post House',
-          source: 'Upwork',
-          region: 'Los Angeles',
-          city: 'Santa Monica, CA',
-          projectType: 'Documentary',
-          role: 'Editor',
-          payRate: 750,
-          payType: 'day',
-          date: offsetDate(15),
-          urgent: false,
-          requiredGear: ['DaVinci Resolve Studio'],
-          description: '3-day remote edit + color pass in DaVinci Resolve for a 6-minute brand documentary.',
-          suspicious: false,
-          status: 'New',
-          pitch: '',
-          notes: '',
-          appliedAt: null
-        },
-        {
-          id: 'gig-14',
-          title: 'Oakland Hip-Hop Music Video — Gimbal Op',
-          company: 'Town Biz Visuals',
-          source: 'Backstage',
-          region: 'Bay Area',
-          city: 'Oakland, CA',
-          projectType: 'Music Video',
-          role: 'Camera Op',
-          payRate: 800,
-          payType: 'day',
-          date: offsetDate(18),
-          urgent: false,
-          requiredGear: ['Sony FX6', 'DJI RS4 Pro Gimbal'],
-          description: 'High-energy 1-day shoot in West Oakland warehouse. Looking for smooth gimbal operator with FX6.',
-          suspicious: false,
-          status: 'New',
-          pitch: '',
-          notes: '',
-          appliedAt: null
-        },
-        {
-          id: 'gig-15',
-          title: 'Corporate Keynote & Recap — Lead Videographer',
-          company: 'Irvine Tech Partners',
-          source: 'EntertainmentCareers.Net',
-          region: 'Orange County',
-          city: 'Irvine, CA',
-          projectType: 'Corporate',
-          role: 'Camera Op',
-          payRate: 800,
-          payType: 'day',
-          date: offsetDate(20),
-          urgent: false,
-          requiredGear: ['Sony FX6', 'Sennheiser MKH 416 Boom'],
-          description: 'Single-day corporate town hall and employee testimonials in Irvine. Clean audio is a must.',
-          suspicious: false,
-          status: 'On Hold',
-          pitch: 'Hi Irvine Tech Partners, available for your town hall with my FX6 and MKH 416 audio kit.',
-          notes: 'Client placed 1st hold, confirming budget Friday.',
-          appliedAt: offsetDate(-4)
-        },
-        {
-          id: 'gig-16',
-          title: 'Santa Barbara Film Festival — Live Red Carpet Op',
-          company: 'Riviera Events Media',
-          source: 'EntertainmentCareers.Net',
-          region: 'Santa Barbara',
-          city: 'Santa Barbara, CA',
-          projectType: 'Live Event',
-          role: 'Camera Op',
-          payRate: 850,
-          payType: 'day',
-          date: offsetDate(22),
-          urgent: false,
-          requiredGear: ['Sony FX6', 'Sony G-Master 24-70mm f/2.8'],
-          description: 'Evening red carpet arrivals and press interviews in downtown Santa Barbara.',
-          suspicious: false,
-          status: 'New',
-          pitch: '',
-          notes: '',
-          appliedAt: null
-        }
-      ].map(g => ({
-        ...g,
-        isDirectLink: false,
-        sourceUrl: buildLiveSearchUrl(g.source, g.role, g.city, g.region)
-      }));
-
       return {
         currentView: 'dashboard',
         dailyAppsDate: todayStr,
-        dailyAppsCount: 3,
+        dailyAppsCount: 0,
         calendarMonthOffset: 0,
         filtersUI: {
           search: '',
@@ -996,11 +653,9 @@
           { id: 'cal-3', date: holdDate1, title: 'Malibu Winery Commercial (1st Hold)', type: 'hold', gigId: null }
         ],
         activityLog: [
-          { id: 'act-1', time: '25m ago', text: 'Replied: Coastal Roasters Commercial (LA) — Producer asked for kit list.' },
-          { id: 'act-2', time: '2h ago', text: 'Applied to Silicon Valley AI Documentary (Bay Area) with Doc Reel.' },
-          { id: 'act-3', time: '4h ago', text: 'Flagged lowball/unpaid listings in Los Angeles & Inland Empire.' }
+          { id: 'act-1', time: 'Just now', text: 'Direct-links-only mode active. Syncing live California listings from gigs.json.' }
         ],
-        gigs: starterGigs
+        gigs: []
       };
     }
 
@@ -1017,16 +672,13 @@
           parsed.filtersUI = { search: '', region: 'All', projectType: 'All', source: 'All', hideRedFlags: false, directOnly: true };
         } else {
           if (!parsed.filtersUI.source) parsed.filtersUI.source = 'All';
-          if (typeof parsed.filtersUI.directOnly !== 'boolean') parsed.filtersUI.directOnly = false;
+          parsed.filtersUI.directOnly = true;
         }
-        // Upgrade older generic homepage URLs to targeted live search URLs
+        // Remove any legacy demo/search-link gigs so ONLY real direct listings remain
         if (Array.isArray(parsed.gigs)) {
-          parsed.gigs = parsed.gigs.map(g => {
-            if (!g.isDirectLink) {
-              return { ...g, sourceUrl: buildLiveSearchUrl(g.source, g.role, g.city, g.region) };
-            }
-            return g;
-          });
+          parsed.gigs = parsed.gigs.filter(g => g && g.isDirectLink === true && g.sourceUrl);
+        } else {
+          parsed.gigs = [];
         }
         const today = offsetDate(0);
         if (parsed.dailyAppsDate !== today) {
@@ -1747,9 +1399,9 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
           return;
         }
 
-        // Automatically clear untouched demo/search-link gigs once live direct gigs are present
+        // Keep ONLY real direct-link gigs (purge any leftover non-direct entries)
         const beforePrune = state.gigs.length;
-        state.gigs = state.gigs.filter(g => g.isDirectLink || g.status !== 'New');
+        state.gigs = state.gigs.filter(g => g && g.isDirectLink === true && g.sourceUrl);
         const prunedDemo = beforePrune - state.gigs.length;
 
         const existingIds = new Set(state.gigs.map(g => g.id));
@@ -2040,16 +1692,13 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <p class="text-xs text-slate-400">Showing <strong class="text-white">${gigsWithAnalysis.length}</strong> gigs (unlimited). ${state.lastLiveSync ? `Auto-feed synced.` : 'Live direct listings sync automatically from gigs.json.'}</p>
+            <p class="text-xs text-slate-400">Showing <strong class="text-white">${gigsWithAnalysis.length}</strong> direct-link gigs. ${state.lastLiveSync ? `Live feed synced.` : 'Auto-syncing from gigs.json.'}</p>
             <div class="flex flex-wrap items-center gap-2">
               <button onclick="syncLiveFeedFromRepo(false)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs font-semibold transition" title="Pull latest direct listings from GitHub Actions gigs.json">
                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sync Live Feed
               </button>
               <button onclick="openAddGigModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition">
                 <i data-lucide="link" class="w-3.5 h-3.5"></i> Add Direct URL
-              </button>
-              <button onclick="scanForNewGigs(10)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cinema-surface hover:bg-cinema-elevated border border-cinema-border text-amber-300 text-xs font-semibold transition">
-                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Load +10 More
               </button>
             </div>
           </div>
@@ -2058,8 +1707,12 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
           <div class="space-y-4">
             ${gigsWithAnalysis.length === 0 ? `
               <div class="p-10 rounded-2xl bg-cinema-surface border border-cinema-border text-center space-y-3">
-                <p class="text-sm font-semibold text-white">No gigs match your current filters.</p>
-                <p class="text-xs text-slate-400">Clear your filters, scan more California gigs, or paste a direct job listing URL.</p>
+                <p class="text-sm font-semibold text-white">No direct-link gigs match your current filters.</p>
+                <p class="text-xs text-slate-400">Click <strong>Sync Live Feed</strong> to pull fresh direct California listings from your GitHub Action, or paste any direct URL with <strong>Add Direct URL</strong>.</p>
+                <div class="flex justify-center gap-2 pt-1">
+                  <button onclick="syncLiveFeedFromRepo(false)" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition">Sync Live Feed</button>
+                  <button onclick="openAddGigModal()" class="px-4 py-2 rounded-xl bg-cinema-elevated hover:bg-slate-800 border border-cinema-border text-emerald-300 text-xs font-bold transition">Add Direct URL</button>
+                </div>
               </div>
             ` : gigsWithAnalysis.map(({ gig, analysis }) => {
               const scoreColor = analysis.score >= 80
@@ -2131,10 +1784,10 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
             }).join('')}
           </div>
 
-          <!-- Load Unlimited More Footer -->
+          <!-- Sync Direct Listings Footer -->
           <div class="pt-2 flex justify-center">
-            <button onclick="scanForNewGigs(10)" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-cinema-surface hover:bg-cinema-elevated border border-cinema-border text-xs font-bold text-amber-300 transition">
-              <i data-lucide="radar" class="w-4 h-4"></i> Scan & Load 10 More California Gigs
+            <button onclick="syncLiveFeedFromRepo(false)" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-cinema-surface hover:bg-cinema-elevated border border-cinema-border text-xs font-bold text-emerald-300 transition">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i> Refresh Direct California Listings
             </button>
           </div>
         </div>
