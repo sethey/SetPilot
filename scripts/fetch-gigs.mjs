@@ -1,3 +1,133 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import crypto from 'node:crypto';
+
+const OUTPUT_FILE = path.resolve(process.cwd(), 'gigs.json');
+const MAX_STORED_GIGS = 250;
+
+// Clean California film & video queries (no boolean OR operators so JSearch returns full results)
+const JSEARCH_QUERIES = [
+  'videographer Los Angeles California',
+  'camera operator California',
+  'video editor California',
+  'drone pilot videographer California',
+  'production assistant film Los Angeles',
+  'videographer San Francisco Bay Area',
+  'videographer San Diego California'
+];
+
+function makeStableId(url, title) {
+  const hash = crypto
+    .createHash('sha1')
+    .update(`${url || ''}|${title || ''}`)
+    .digest('hex')
+    .slice(0, 12);
+  return `gig-live-${hash}`;
+}
+
+function formatFutureDate(daysAhead) {
+  const d = new Date();
+  d.setDate(d.getDate() + daysAhead);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function detectRegion(city = '', state = '', text = '') {
+  const hay = `${city} ${state} ${text}`.toLowerCase();
+  if (/san francisco|oakland|san jose|palo alto|berkeley|marin|bay area|napa|silicon valley|mountain view|menlo park/.test(hay)) {
+    return 'Bay Area';
+  }
+  if (/san diego|la jolla|encinitas|carlsbad|del mar|chula vista/.test(hay)) {
+    return 'San Diego';
+  }
+  if (/orange county|irvine|costa mesa|newport|anaheim|laguna|huntington beach|santa ana/.test(hay)) {
+    return 'Orange County';
+  }
+  if (/sacramento|roseville|davis|folsom|elk grove/.test(hay)) {
+    return 'Sacramento';
+  }
+  if (/santa barbara|montecito|santa ynez|goleta|ventura/.test(hay)) {
+    return 'Santa Barbara';
+  }
+  if (/riverside|palm springs|ontario|redlands|san bernardino|inland empire|temecula/.test(hay)) {
+    return 'Inland Empire';
+  }
+  return 'Los Angeles';
+}
+
+function detectProjectType(title = '', desc = '') {
+  const hay = `${title} ${desc}`.toLowerCase();
+  if (/wedding|bridal|bride/.test(hay)) return 'Wedding';
+  if (/music video|artist|rapper|band|concert/.test(hay)) return 'Music Video';
+  if (/documentary|docu|non-fiction/.test(hay)) return 'Documentary';
+  if (/corporate|keynote|executive|interview|internal|training/.test(hay)) return 'Corporate';
+  if (/live event|festival|conference|summit|gala|livestream/.test(hay)) return 'Live Event';
+  return 'Commercial';
+}
+
+function detectRole(title = '', desc = '') {
+  const hay = `${title} ${desc}`.toLowerCase();
+  if (/drone|part 107|uav|aerial/.test(hay)) return 'Drone Pilot / Part 107';
+  if (/director of photography|\bdp\b|cinematographer/.test(hay)) return 'DP';
+  if (/video editor|editor|davinci|premiere|post-production|colorist/.test(hay)) return 'Editor';
+  if (/gaffer|lighting technician|grip/.test(hay)) return 'Gaffer';
+  if (/sound mixer|audio engineer|boom operator/.test(hay)) return 'Sound Mixer';
+  if (/production assistant|\bpa\b/.test(hay)) return 'PA';
+  return 'Camera Op';
+}
+
+function estimateDayRate(minSal, maxSal, period = '', text = '') {
+  if (/unpaid|for exposure|no pay|volunteer|deferred pay/i.test(text)) return 0;
+
+  const avg = minSal && maxSal ? (minSal + maxSal) / 2 : (minSal || maxSal || 0);
+  if (avg > 0) {
+    const p = String(period || '').toUpperCase();
+    if (p.includes('HOUR')) return Math.round(avg * 10);
+    if (p.includes('DAY')) return Math.round(avg);
+    if (p.includes('WEEK')) return Math.round(avg / 5);
+    if (p.includes('MONTH')) return Math.round(avg / 20);
+    if (p.includes('YEAR') || avg > 10000) return Math.round(avg / 240);
+    return Math.round(avg);
+  }
+
+  // Fallback: parse "$850/day" or "$65/hr" from description text
+  const dayMatch = text.match(/\$\s?([0-9]{3,4})\s?(?:\/|\s?per\s?)\s?(?:day|d\b)/i);
+  if (dayMatch) return parseInt(dayMatch[1], 10);
+
+  const hrMatch = text.match(/\$\s?([0-9]{2,3})\s?(?:\/|\s?per\s?)\s?(?:hr|hour)/i);
+  if (hrMatch) return parseInt(hrMatch[1], 10) * 10;
+
+  return 750;
+}
+
+function extractGear(desc = '') {
+  const catalog = [
+    'Sony FX6',
+    'Sony FX3',
+    'Sony A7S III',
+    'ARRI Alexa',
+    'RED Komodo',
+    'Canon C70',
+    'DJI Mavic 3 Pro Cine (Part 107)',
+    'DJI RS4 Pro Gimbal',
+    'Aputure 600d Pro',
+    'Sennheiser MKH 416 Boom',
+    'DaVinci Resolve Studio',
+    'Adobe Premiere Pro'
+  ];
+  const lower = desc.toLowerCase();
+  const found = [];
+  for (const item of catalog) {
+    const token = item.split(' ')[0].toLowerCase();
+    if (lower.includes(item.toLowerCase()) || (token.length > 3 && lower.includes(token))) {
+      found.push(item);
+    }
+  }
+  return found.slice(0, 4);
+}
+
 /**
  * Verifies a URL points to an actual direct job posting rather than a generic
  * job-board search results page or homepage.
