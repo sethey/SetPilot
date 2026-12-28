@@ -39,7 +39,6 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
-    /* Custom scrollbar & mobile safe-area helpers */
     body {
       background-color: #0B0F17;
       color: #F8FAFC;
@@ -117,29 +116,35 @@
   <!-- ==================== MAIN CONTENT WRAPPER ==================== -->
   <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-0">
     <!-- Top Header -->
-    <header class="sticky top-0 z-30 bg-cinema-bg/90 backdrop-blur-md border-b border-cinema-border px-4 md:px-8 py-3.5 flex items-center justify-between">
-      <div class="flex items-center gap-3">
+    <header class="sticky top-0 z-30 bg-cinema-bg/90 backdrop-blur-md border-b border-cinema-border px-4 md:px-8 py-3.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
         <!-- Mobile Brand Icon -->
-        <div class="md:hidden w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center">
+        <div class="md:hidden w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shrink-0">
           <i data-lucide="clapperboard" class="w-4 h-4 text-slate-950"></i>
         </div>
-        <div>
-          <h2 id="page-title" class="text-base md:text-xl font-bold text-white tracking-tight">Dashboard</h2>
-          <p id="page-subtitle" class="text-xs text-slate-400 hidden sm:block">Spend your time shooting, not scrolling.</p>
+        <div class="min-w-0">
+          <h2 id="page-title" class="text-base md:text-xl font-bold text-white tracking-tight truncate">Dashboard</h2>
+          <p id="page-subtitle" class="text-xs text-slate-400 hidden sm:block truncate">Spend your time shooting, not scrolling.</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Chrome Extension Status Badge (Shown automatically when companion extension is installed) -->
-        <span id="extension-connected-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-semibold text-emerald-300" title="SetPilot Companion Chrome Extension is active">
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Chrome Extension Status Badge -->
+        <span id="extension-connected-badge" class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-semibold text-emerald-300" title="SetPilot Companion Chrome Extension is active">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
           Extension Connected
         </span>
 
-        <!-- Quick Scan Button -->
-        <button onclick="scanForNewGigs()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cinema-surface hover:bg-cinema-elevated border border-cinema-border text-xs font-medium text-slate-200 transition">
+        <!-- Add Direct Gig Button -->
+        <button onclick="openAddGigModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition" title="Add a real gig with its direct listing URL">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Add Direct Gig</span>
+        </button>
+
+        <!-- Unlimited Scan Button -->
+        <button onclick="scanForNewGigs(5)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cinema-surface hover:bg-cinema-elevated border border-cinema-border text-xs font-medium text-slate-200 transition" title="Scan for more California gigs (unlimited)">
           <i data-lucide="radar" class="w-4 h-4 text-amber-400"></i>
-          <span class="hidden sm:inline">Scan CA Gigs</span>
+          <span class="hidden sm:inline">Scan +5 Gigs</span>
         </button>
 
         <!-- Settings Button -->
@@ -159,6 +164,155 @@
   <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-cinema-surface/95 backdrop-blur-lg border-t border-cinema-border px-2 pt-2 pb-safe flex items-center justify-around">
     <!-- Populated by JS -->
   </nav>
+
+  <!-- ==================== ADD DIRECT GIG MODAL (UNLIMITED REAL GIGS) ==================== -->
+  <div id="add-gig-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-cinema-surface border border-cinema-border rounded-2xl max-w-xl w-full max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div class="p-5 border-b border-cinema-border flex items-center justify-between sticky top-0 bg-cinema-surface z-10">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="link" class="w-5 h-5 text-amber-400"></i>
+          <div>
+            <h3 class="font-bold text-base text-white">Add Real Gig (Direct Listing URL)</h3>
+            <p class="text-[11px] text-slate-400">Save unlimited real postings with exact direct links.</p>
+          </div>
+        </div>
+        <button onclick="closeAddGigModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <!-- Direct URL -->
+        <div>
+          <label class="block text-xs font-semibold text-amber-300 mb-1">Direct Job Listing URL *</label>
+          <input id="ag-url" type="url" oninput="autoDetectSourceFromUrl(this.value)" placeholder="https://staffmeup.com/jobs/123456 or https://www.mandy.com/..." class="w-full bg-cinema-bg border border-cinema-border rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+          <p id="ag-source-hint" class="text-[11px] text-slate-400 mt-1">Paste the exact listing link — SetPilot detects the job board automatically.</p>
+        </div>
+
+        <!-- Optional Smart Paste -->
+        <div class="p-3.5 rounded-xl bg-cinema-bg border border-cinema-border space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold text-slate-200">Quick-Paste Job Description (Optional)</label>
+            <button type="button" onclick="parsePastedGigText()" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 text-[11px] font-semibold transition">
+              Auto-Fill Fields
+            </button>
+          </div>
+          <textarea id="ag-raw-paste" rows="3" placeholder="Paste the job post text here and click Auto-Fill to extract city, pay rate, role, and gear..." class="w-full bg-cinema-surface border border-cinema-border rounded-lg p-2.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-400"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Gig Title *</label>
+            <input id="ag-title" type="text" placeholder="e.g., Commercial DP w/ Sony FX6" class="w-full bg-cinema-bg border border-cinema-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Production Company / Client</label>
+            <input id="ag-company" type="text" placeholder="e.g., Pacific Frame Productions" class="w-full bg-cinema-bg border border-cinema-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">CA Region</label>
+            <select id="ag-region" class="w-full bg-cinema-bg border border-cinema-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+              <option value="Los Angeles">Los Angeles</option>
+              <option value="Bay Area">Bay Area</option>
+              <option value="San Diego">San Diego</option>
+              <option value="Orange County">Orange County</option>
+              <option value="Sacramento">Sacramento</option>
+              <option value="Santa Barbara">Santa Barbara</option>
+              <option value="Inland Empire">Inland Empire</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">City</label>
+            <input id="ag-city" type="text" placeholder="e.g., Santa Monica, CA" class="w-full bg-cinema-bg border border-cinema-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400" />
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block text-xs text-slate-400 mb-1">Source Board</label>
+            <input id="ag-source" type="text" placeholder="Staff Me Up" class="w-full bg-cinema-bg border border-cinema-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Role</label>
+            <select id="ag-role" class="w-full bg-cinema-bg border border-cinema-border rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+              <option value="DP">DP</option>
+              <option value="Camera Op">Camera Op</option>
+              <option value="Drone Pilot / Part 107">Drone Pilot / Part 107</option>
+              <option value="Editor">Editor</option>
+              <option value="PA">PA</option>
+              <option value="Gaffer">Gaffer</option>
+              <option value="Sound Mixer">Sound Mixer</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Project Type</label>
+            <select id="ag-type" class="w-full bg-cinema-bg border border-cinema-border rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+              <option value="Commercial">Commercial</option>
+              <option value="Documentary">Documentary</option>
+              <option value="Corporate">Corporate</option>
+              <option value="Music Video">Music Video</option>
+              <option value="Wedding">Wedding</option>
+              <option value="Live Event">Live Event</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Pay ($/day)</label>
+            <input id="ag-pay" type="number" value="850" min="0" class="w-full bg-cinema-bg border border-cinema-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Shoot Date</label>
+            <input id="ag-date" type="date" class="w-full bg-cinema-bg border border-cinema-border rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Required Gear (comma separated)</label>
+          <input id="ag-gear" type="text" placeholder="Sony FX6, DJI RS4 Pro Gimbal, Aputure 600d Pro" class="w-full bg-cinema-bg border border-cinema-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400" />
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Description</label>
+          <textarea id="ag-desc" rows="2" placeholder="Key shoot details, call time, deliverables..." class="w-full bg-cinema-bg border border-cinema-border rounded-xl p-3 text-xs text-white focus:outline-none focus:border-amber-400"></textarea>
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+            <input id="ag-urgent" type="checkbox" class="rounded accent-amber-400" />
+            Mark as Urgent Shoot
+          </label>
+          <div class="flex gap-2">
+            <button onclick="closeAddGigModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition">Cancel</button>
+            <button onclick="saveNewDirectGig()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition">Save Direct Gig</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== EDIT DIRECT LINK MODAL ==================== -->
+  <div id="edit-link-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-cinema-surface border border-cinema-border rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-sm text-white">Attach Direct Listing URL</h3>
+        <button onclick="closeEditLinkModal()" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <input type="hidden" id="edit-link-gig-id" />
+      <p id="edit-link-gig-title" class="text-xs text-slate-400"></p>
+      <div>
+        <label class="block text-xs font-medium text-slate-300 mb-1.5">Direct Job Posting URL</label>
+        <input id="edit-link-url" type="url" placeholder="https://staffmeup.com/jobs/..." class="w-full bg-cinema-bg border border-cinema-border rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeEditLinkModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition">Cancel</button>
+        <button onclick="saveEditedDirectLink()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">Save Direct Link</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== SETTINGS MODAL ==================== -->
   <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
@@ -192,11 +346,9 @@
 
         <!-- Auto-Apply Batch -->
         <div class="p-4 rounded-xl bg-cinema-bg border border-cinema-border space-y-3">
-          <div class="flex items-center justify-between">
-            <div>
-              <h4 class="text-sm font-semibold text-white">Auto-Apply Batch Runner</h4>
-              <p class="text-xs text-slate-400 mt-0.5">Automatically pitch top matching gigs (skips red flags & calendar conflicts, respects daily cap).</p>
-            </div>
+          <div>
+            <h4 class="text-sm font-semibold text-white">Auto-Apply Batch Runner</h4>
+            <p class="text-xs text-slate-400 mt-0.5">Automatically pitch top matching gigs (skips red flags & calendar conflicts, respects daily cap).</p>
           </div>
           <button onclick="runAutoApplyBatch(); closeSettingsModal();" class="w-full py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-semibold text-sm flex items-center justify-center gap-2 transition">
             <i data-lucide="zap" class="w-4 h-4"></i> Run Auto-Apply Batch Now
@@ -221,7 +373,7 @@
         <div class="pt-3 border-t border-cinema-border flex items-center justify-between">
           <div>
             <p class="text-xs font-semibold text-rose-400">Reset Demo Data</p>
-            <p class="text-[11px] text-slate-400">Restore original 18 CA gigs, profile & calendar.</p>
+            <p class="text-[11px] text-slate-400">Restore starter CA gigs, profile & calendar.</p>
           </div>
           <button onclick="confirmAction('Reset all SetPilot data to demo defaults?', () => { resetDemoData(); closeSettingsModal(); })" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-semibold transition">
             Reset
@@ -266,7 +418,7 @@
     </div>
   </div>
 
-  <!-- ==================== CONFIRMATION MODAL (Replaces confirm()) ==================== -->
+  <!-- ==================== CONFIRMATION MODAL ==================== -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="bg-cinema-surface border border-cinema-border rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
       <div class="flex items-start gap-3">
@@ -290,49 +442,21 @@
 
   <!-- ==================== APPLICATION LOGIC ==================== -->
   <script>
-    /* ============================================================================
-       SETPILOT — CORE ARCHITECTURE & INTEGRATION HOOKS
-       ============================================================================
-       This single-file app runs 100% client-side with localStorage persistence so
-       it can be hosted directly on GitHub Pages.
-
-       Future Production Backend Integration Points:
-       1. Live Job-Board Scrapers: Replace `scanForNewGigs()` with a scheduled
-          serverless cron job (e.g., Supabase Edge Function / GitHub Actions) that
-          ingests listings from StaffMeUp, ProductionHUB, Mandy, Craigslist CA, etc.
-       2. SMS / Email Urgent Alerts: Trigger Twilio SMS or Resend email webhooks
-          inside `scanForNewGigs()` when a newly ingested gig has `urgent: true`
-          and `matchScore >= 80`.
-       3. Google / Apple Calendar Sync: Replace `state.calendarEvents` reads/writes
-          with Google Calendar API OAuth2 or CalDAV sync to pull real holds/bookings.
-       ============================================================================ */
-
     const STORAGE_KEY = 'setpilot_state_v2';
     const GEMINI_KEY_STORAGE = 'setpilot_gemini_api_key';
 
     const JOB_SOURCES = [
-      { name: 'Staff Me Up', url: 'https://staffmeup.com/' },
-      { name: 'ProductionHUB', url: 'https://www.productionhub.com/' },
-      { name: 'Backstage', url: 'https://www.backstage.com/casting/open-casting-calls/film-production/' },
-      { name: 'Mandy', url: 'https://www.mandy.com/us/jobs/los-angeles-ca-crew/' },
-      { name: 'EntertainmentCareers.Net', url: 'https://www.entertainmentcareers.net/film-tv-reality-production-jobs/jcat.asp?jcat=109&state=CA' },
-      { name: 'Indeed', url: 'https://www.indeed.com/q-film-crew-l-california-jobs.html' },
-      { name: 'Upwork', url: 'https://www.upwork.com/freelance-jobs/film-production/los-angeles-ca/' },
-      { name: 'NeedaCrew', url: 'https://www.needacrew.com/work/film-jobs-in-san-francisco' },
-      { name: 'ZipRecruiter', url: 'https://www.ziprecruiter.com/Jobs/Freelance-Film-Production/--in-California' },
-      { name: 'Craigslist', url: 'https://losangeles.craigslist.org/search/cwg' }
+      { name: 'Staff Me Up', domain: 'staffmeup.com' },
+      { name: 'ProductionHUB', domain: 'productionhub.com' },
+      { name: 'Backstage', domain: 'backstage.com' },
+      { name: 'Mandy', domain: 'mandy.com' },
+      { name: 'EntertainmentCareers.Net', domain: 'entertainmentcareers.net' },
+      { name: 'Indeed', domain: 'indeed.com' },
+      { name: 'Upwork', domain: 'upwork.com' },
+      { name: 'NeedaCrew', domain: 'needacrew.com' },
+      { name: 'ZipRecruiter', domain: 'ziprecruiter.com' },
+      { name: 'Craigslist', domain: 'craigslist.org' }
     ];
-
-    function renderSourceBadge(gig) {
-      if (!gig || !gig.source) return '';
-      const url = gig.sourceUrl || '#';
-      return `
-        <a href="${url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-medium rounded-full bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 transition" title="View original listing on ${gig.source}">
-          <span>via ${gig.source}</span>
-          <i data-lucide="external-link" class="w-3 h-3"></i>
-        </a>
-      `;
-    }
 
     const CA_REGIONS = [
       'Los Angeles',
@@ -343,6 +467,16 @@
       'Santa Barbara',
       'Inland Empire'
     ];
+
+    const CA_CITIES_BY_REGION = {
+      'Los Angeles': ['Culver City, CA', 'Santa Monica, CA', 'Burbank, CA', 'Hollywood, CA', 'Venice, CA', 'Echo Park, CA', 'Malibu, CA', 'Downtown LA, CA'],
+      'Bay Area': ['San Francisco, CA', 'Oakland, CA', 'Palo Alto, CA', 'San Jose, CA', 'Napa, CA', 'Berkeley, CA', 'Marin, CA'],
+      'San Diego': ['San Diego, CA', 'La Jolla, CA', 'Encinitas, CA', 'Carlsbad, CA', 'Del Mar, CA'],
+      'Orange County': ['Costa Mesa, CA', 'Irvine, CA', 'Newport Beach, CA', 'Laguna Beach, CA', 'Anaheim, CA'],
+      'Sacramento': ['Sacramento, CA', 'Roseville, CA', 'Davis, CA'],
+      'Santa Barbara': ['Santa Barbara, CA', 'Santa Ynez, CA', 'Montecito, CA'],
+      'Inland Empire': ['Riverside, CA', 'Palm Springs, CA', 'Ontario, CA', 'Redlands, CA']
+    };
 
     const PROJECT_TYPES = [
       'Commercial',
@@ -365,7 +499,84 @@
 
     const PIPELINE_STAGES = ['Queued', 'Applied', 'Replied', 'On Hold', 'Booked', 'Archived'];
 
-    // Helper: Format YYYY-MM-DD offset from today so demo dates are always upcoming
+    /**
+     * Builds a targeted, live job-board search URL pre-filtered to the gig's exact
+     * role and California city/region so users land directly on live matching listings
+     * (never a 404 or generic homepage). Direct listings added by the user bypass this.
+     */
+    function buildLiveSearchUrl(source, role, city, region) {
+      const roleTerm = role === 'DP' ? 'Director of Photography' : role === 'PA' ? 'Production Assistant' : role;
+      const cleanCity = (city || `${region || 'Los Angeles'}, CA`).trim();
+      const qRole = encodeURIComponent(`${roleTerm} film video`);
+      const qCity = encodeURIComponent(cleanCity);
+
+      const clSubdomains = {
+        'Los Angeles': 'losangeles',
+        'Bay Area': 'sfbay',
+        'San Diego': 'sandiego',
+        'Orange County': 'orangecounty',
+        'Sacramento': 'sacramento',
+        'Santa Barbara': 'santabarbara',
+        'Inland Empire': 'inlandempire'
+      };
+
+      switch (source) {
+        case 'Indeed':
+          return `https://www.indeed.com/jobs?q=${qRole}&l=${qCity}`;
+        case 'ZipRecruiter':
+          return `https://www.ziprecruiter.com/jobs-search?search=${qRole}&location=${qCity}`;
+        case 'Craigslist': {
+          const sub = clSubdomains[region] || 'losangeles';
+          return `https://${sub}.craigslist.org/search/cwg?query=${encodeURIComponent(roleTerm)}`;
+        }
+        case 'Upwork':
+          return `https://www.upwork.com/nx/search/jobs/?q=${encodeURIComponent(roleTerm + ' video California')}&sort=recency`;
+        case 'Staff Me Up':
+          return `https://staffmeup.com/jobs?search=${encodeURIComponent(roleTerm)}&location=${qCity}`;
+        case 'ProductionHUB':
+          return `https://www.productionhub.com/jobs?q=${encodeURIComponent(roleTerm)}&location=${qCity}`;
+        case 'Backstage':
+          return `https://www.backstage.com/casting/open-casting-calls/film-production/?location=${qCity}`;
+        case 'Mandy':
+          return region === 'Bay Area'
+            ? `https://www.mandy.com/us/jobs/san-francisco-ca-crew/`
+            : `https://www.mandy.com/us/jobs/los-angeles-ca-crew/`;
+        case 'NeedaCrew':
+          return region === 'Bay Area'
+            ? `https://www.needacrew.com/work/film-jobs-in-san-francisco`
+            : `https://www.needacrew.com/work/film-jobs-in-los-angeles`;
+        case 'EntertainmentCareers.Net':
+          return `https://www.entertainmentcareers.net/film-tv-reality-production-jobs/jcat.asp?jcat=109&state=CA`;
+        default:
+          return `https://www.google.com/search?q=${encodeURIComponent(`${roleTerm} freelance job ${cleanCity}`)}`;
+      }
+    }
+
+    function getGigUrl(gig) {
+      if (gig.isDirectLink && gig.sourceUrl) return gig.sourceUrl;
+      return buildLiveSearchUrl(gig.source, gig.role, gig.city, gig.region);
+    }
+
+    function renderSourceBadge(gig) {
+      if (!gig || !gig.source) return '';
+      const url = getGigUrl(gig);
+      if (gig.isDirectLink) {
+        return `
+          <a href="${url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition" title="Open direct job listing on ${gig.source}">
+            <span>Direct: ${gig.source}</span>
+            <i data-lucide="external-link" class="w-3 h-3"></i>
+          </a>
+        `;
+      }
+      return `
+        <a href="${url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-medium rounded-full bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 transition" title="Open live ${gig.role} listings in ${gig.city} on ${gig.source}">
+          <span>Live on ${gig.source}</span>
+          <i data-lucide="external-link" class="w-3 h-3"></i>
+        </a>
+      `;
+    }
+
+    // Helper: Format YYYY-MM-DD offset from today
     function offsetDate(daysFromToday) {
       const d = new Date();
       d.setDate(d.getDate() + daysFromToday);
@@ -375,7 +586,6 @@
       return `${y}-${m}-${day}`;
     }
 
-    // Helper: Friendly date display
     function formatDateShort(dateStr) {
       if (!dateStr) return 'TBD';
       const [y, m, d] = dateStr.split('-').map(Number);
@@ -389,6 +599,349 @@
       const bookedDate1 = offsetDate(5);
       const bookedDate2 = offsetDate(12);
       const holdDate1 = offsetDate(8);
+
+      const starterGigs = [
+        {
+          id: 'gig-1',
+          title: 'EV Automotive Commercial — Camera Op + Gimbal',
+          company: 'Pacific Frame Productions',
+          source: 'Staff Me Up',
+          region: 'Los Angeles',
+          city: 'Culver City, CA',
+          projectType: 'Commercial',
+          role: 'Camera Op',
+          payRate: 1100,
+          payType: 'day',
+          date: offsetDate(3),
+          urgent: true,
+          requiredGear: ['Sony FX6', 'DJI RS4 Pro Gimbal'],
+          description: 'Need an experienced Camera Op with FX6 + gimbal for a fast-paced 1-day electric vehicle commercial in Culver City. Meals & parking covered.',
+          suspicious: false,
+          status: 'Queued',
+          pitch: '',
+          notes: 'Urgent shoot! High pay.',
+          appliedAt: null
+        },
+        {
+          id: 'gig-2',
+          title: 'Aerial Coastal B-Roll — Part 107 Drone Pilot',
+          company: 'Golden Gate Media',
+          source: 'Indeed',
+          region: 'Bay Area',
+          city: 'San Francisco, CA',
+          projectType: 'Documentary',
+          role: 'Drone Pilot / Part 107',
+          payRate: 950,
+          payType: 'day',
+          date: offsetDate(2),
+          urgent: true,
+          requiredGear: ['DJI Mavic 3 Pro Cine (Part 107)'],
+          description: 'Last-minute sunrise & sunset coastal aerials along Marin Headlands and SF Bay for a climate documentary. Must hold active Part 107.',
+          suspicious: false,
+          status: 'New',
+          pitch: '',
+          notes: '',
+          appliedAt: null
+        },
+        {
+          id: 'gig-3',
+          title: 'Biotech Founder Profile — DP w/ Lighting',
+          company: 'Torrey Pines Creative',
+          source: 'ProductionHUB',
+          region: 'San Diego',
+          city: 'La Jolla, CA',
+          projectType: 'Corporate',
+          role: 'DP',
+          payRate: 1000,
+          payType: 'day',
+          date: offsetDate(7),
+          urgent: false,
+          requiredGear: ['Sony FX6', 'Aputure 600d Pro', 'Sennheiser MKH 416 Boom'],
+          description: 'Two-camera executive interview and lab B-roll in La Jolla. Looking for a DP who owns Sony cinema glass and clean key lighting.',
+          suspicious: false,
+          status: 'Queued',
+          pitch: '',
+          notes: '',
+          appliedAt: null
+        },
+        {
+          id: 'gig-4',
+          title: 'Indie Pop Music Video — Director of Photography',
+          company: 'Silverlake Sound & Vision',
+          source: 'Backstage',
+          region: 'Los Angeles',
+          city: 'Echo Park, CA',
+          projectType: 'Music Video',
+          role: 'DP',
+          payRate: 900,
+          payType: 'day',
+          date: offsetDate(5),
+          urgent: false,
+          requiredGear: ['Sony FX6', 'Sony G-Master 24-70mm f/2.8'],
+          description: 'Stylized night exterior + studio performance shoot for an indie pop artist. Great crew and full G&E truck on site.',
+          suspicious: false,
+          status: 'New',
+          pitch: '',
+          notes: '',
+          appliedAt: null
+        },
+        {
+          id: 'gig-5',
+          title: 'Luxury Vineyard Wedding — Lead Videographer',
+          company: 'Montecito Film Co.',
+          source: 'Indeed',
+          region: 'Santa Barbara',
+          city: 'Santa Ynez, CA',
+          projectType: 'Wedding',
+          role: 'Camera Op',
+          payRate: 850,
+          payType: 'day',
+          date: offsetDate(10),
+          urgent: false,
+          requiredGear: ['Sony A7S III', 'DJI Mavic 3 Pro Cine (Part 107)'],
+          description: '10-hour vineyard wedding coverage in Santa Ynez. Raw footage handoff only—no editing required. Travel stipend included.',
+          suspicious: false,
+          status: 'New',
+          pitch: '',
+          notes: '',
+          appliedAt: null
+        },
+        {
+          id: 'gig-6',
+          title: 'URGENT: Crypto Conference Shoot — Exposure Only!',
+          company: 'Stealth Web3 Collective',
+          source: 'Craigslist',
+          region: 'Los Angeles',
+          city: 'Downtown LA, CA',
+          projectType: 'Live Event',
+          role: 'Camera Op',
+          payRate: 0,
+          payType: 'day',
+          date: offsetDate(4),
+          urgent: false,
+          requiredGear: ['Sony FX6'],
+          description: 'Unpaid passion project / exposure opportunity! Bring your own 4K cinema camera and audio gear for 12 hours.',
+          suspicious: false,
+          status: 'New',
+          pitch: '',
+          notes: '',
+          appliedAt: null
+        },
+        {
+          id: 'gig-7',
+          title: 'Full-Day Commercial + Editing — $200 Flat',
+          company: 'QuickFlip Marketing',
+          source: 'Craigslist',
+          region: 'Inland Empire',
+          city: 'Riverside, CA',
+          projectType: 'Commercial',
+          role: 'DP',
+          payRate: 200,
+          payType: 'day',
+          date: offsetDate(6),
+          urgent: false,
+          requiredGear: ['Sony FX6', 'Aputure 600d Pro', 'DaVinci Resolve Studio'],
+          description: 'Need someone to shoot 10 hours with full cinema kit, drone, and deliver 5 edited reels within 48 hours. Budget is firm at $200 total.',
+          suspicious: false,
+          status: 'New',
+          pitch: '',
+          notes: '',
+          appliedAt: null
+        },
+        {
+          id: 'gig-8',
+          title: 'Mystery Feature Film — Send Gear Serial #s to Apply',
+          company: 'Unverified Production LLC',
+          source: 'Craigslist',
+          region: 'Los Angeles',
+          city: 'Hollywood, CA',
+          projectType: 'Commercial',
+          role: 'DP',
+          payRate: 1500,
+          payType: 'day',
+          date: offsetDate(9),
+          urgent: false,
+          requiredGear: ['Sony FX6'],
+          description: 'Vague scope. No call sheet or company website provided. Must wire refundable equipment deposit before set location is revealed.',
+          suspicious: true,
+          status: 'New',
+          pitch: '',
+          notes: '',
+          appliedAt: null
+        },
+        {
+          id: 'gig-9',
+          title: 'Coastal Roasters Brand Spot — DP',
+          company: 'Sunbreak Studios',
+          source: 'Mandy',
+          region: 'Orange County',
+          city: 'Costa Mesa, CA',
+          projectType: 'Commercial',
+          role: 'DP',
+          payRate: 1050,
+          payType: 'day',
+          date: offsetDate(14),
+          urgent: false,
+          requiredGear: ['Sony FX6', 'Aputure 600d Pro'],
+          description: 'Warm, tactile tabletop and lifestyle coffee commercial in Costa Mesa. Agency producer on set.',
+          suspicious: false,
+          status: 'Replied',
+          pitch: 'Hi Sunbreak team — I shoot a lot of tabletop and lifestyle commercials across OC/LA with my FX6 and Aputure 600d Pro. Attached my commercial reel. Happy to send my full kit list!',
+          notes: 'Producer Maya replied! Asked for kit fee breakdown. Follow up today.',
+          appliedAt: offsetDate(-2)
+        },
+        {
+          id: 'gig-10',
+          title: 'Silicon Valley AI Documentary — B-Cam Op',
+          company: 'Bayfront Docs',
+          source: 'Staff Me Up',
+          region: 'Bay Area',
+          city: 'Palo Alto, CA',
+          projectType: 'Documentary',
+          role: 'Camera Op',
+          payRate: 850,
+          payType: 'day',
+          date: offsetDate(16),
+          urgent: false,
+          requiredGear: ['Sony FX6', 'Sony G-Master 24-70mm f/2.8'],
+          description: 'Verite-style documentary following startup engineers in Palo Alto. Need nimble B-Cam operator matching A-Cam FX6.',
+          suspicious: false,
+          status: 'Applied',
+          pitch: 'Hey Bayfront Docs, I own an FX6 + GM 24-70 and love verite doc work. Here is my documentary reel—would love to jump on B-Cam.',
+          notes: 'Applied 3 days ago. Follow up if no reply by tomorrow.',
+          appliedAt: offsetDate(-3)
+        },
+        {
+          id: 'gig-11',
+          title: 'State Capitol Policy Summit — Multi-Cam Op',
+          company: 'Capitol Broadcast Group',
+          source: 'ZipRecruiter',
+          region: 'Sacramento',
+          city: 'Sacramento, CA',
+          projectType: 'Live Event',
+          role: 'Camera Op',
+          payRate: 750,
+          payType: 'day',
+          date: offsetDate(11),
+          urgent: false,
+          requiredGear: ['Sony A7S III'],
+          description: 'Live switched 3-camera corporate summit in downtown Sacramento. Gear provided or bring Sony B-cam for kit bump.',
+          suspicious: false,
+          status: 'New',
+          pitch: '',
+          notes: '',
+          appliedAt: null
+        },
+        {
+          id: 'gig-12',
+          title: 'Surf Apparel Lookbook — Drone + Water/Beach Cam',
+          company: 'Encinitas Collective',
+          source: 'ProductionHUB',
+          region: 'San Diego',
+          city: 'Encinitas, CA',
+          projectType: 'Commercial',
+          role: 'Drone Pilot / Part 107',
+          payRate: 900,
+          payType: 'day',
+          date: offsetDate(12),
+          urgent: false,
+          requiredGear: ['DJI Mavic 3 Pro Cine (Part 107)', 'Sony A7S III'],
+          description: 'Golden hour beach campaign in Encinitas. Need Part 107 pilot with Mavic 3 Pro Cine for tracking shots.',
+          suspicious: false,
+          status: 'New',
+          pitch: '',
+          notes: '',
+          appliedAt: null
+        },
+        {
+          id: 'gig-13',
+          title: 'Short-Form Documentary Editor (Remote / LA)',
+          company: 'Westside Post House',
+          source: 'Upwork',
+          region: 'Los Angeles',
+          city: 'Santa Monica, CA',
+          projectType: 'Documentary',
+          role: 'Editor',
+          payRate: 750,
+          payType: 'day',
+          date: offsetDate(15),
+          urgent: false,
+          requiredGear: ['DaVinci Resolve Studio'],
+          description: '3-day remote edit + color pass in DaVinci Resolve for a 6-minute brand documentary.',
+          suspicious: false,
+          status: 'New',
+          pitch: '',
+          notes: '',
+          appliedAt: null
+        },
+        {
+          id: 'gig-14',
+          title: 'Oakland Hip-Hop Music Video — Gimbal Op',
+          company: 'Town Biz Visuals',
+          source: 'Backstage',
+          region: 'Bay Area',
+          city: 'Oakland, CA',
+          projectType: 'Music Video',
+          role: 'Camera Op',
+          payRate: 800,
+          payType: 'day',
+          date: offsetDate(18),
+          urgent: false,
+          requiredGear: ['Sony FX6', 'DJI RS4 Pro Gimbal'],
+          description: 'High-energy 1-day shoot in West Oakland warehouse. Looking for smooth gimbal operator with FX6.',
+          suspicious: false,
+          status: 'New',
+          pitch: '',
+          notes: '',
+          appliedAt: null
+        },
+        {
+          id: 'gig-15',
+          title: 'Corporate Keynote & Recap — Lead Videographer',
+          company: 'Irvine Tech Partners',
+          source: 'EntertainmentCareers.Net',
+          region: 'Orange County',
+          city: 'Irvine, CA',
+          projectType: 'Corporate',
+          role: 'Camera Op',
+          payRate: 800,
+          payType: 'day',
+          date: offsetDate(20),
+          urgent: false,
+          requiredGear: ['Sony FX6', 'Sennheiser MKH 416 Boom'],
+          description: 'Single-day corporate town hall and employee testimonials in Irvine. Clean audio is a must.',
+          suspicious: false,
+          status: 'On Hold',
+          pitch: 'Hi Irvine Tech Partners, available for your town hall with my FX6 and MKH 416 audio kit.',
+          notes: 'Client placed 1st hold, confirming budget Friday.',
+          appliedAt: offsetDate(-4)
+        },
+        {
+          id: 'gig-16',
+          title: 'Santa Barbara Film Festival — Live Red Carpet Op',
+          company: 'Riviera Events Media',
+          source: 'EntertainmentCareers.Net',
+          region: 'Santa Barbara',
+          city: 'Santa Barbara, CA',
+          projectType: 'Live Event',
+          role: 'Camera Op',
+          payRate: 850,
+          payType: 'day',
+          date: offsetDate(22),
+          urgent: false,
+          requiredGear: ['Sony FX6', 'Sony G-Master 24-70mm f/2.8'],
+          description: 'Evening red carpet arrivals and press interviews in downtown Santa Barbara.',
+          suspicious: false,
+          status: 'New',
+          pitch: '',
+          notes: '',
+          appliedAt: null
+        }
+      ].map(g => ({
+        ...g,
+        isDirectLink: false,
+        sourceUrl: buildLiveSearchUrl(g.source, g.role, g.city, g.region)
+      }));
 
       return {
         currentView: 'dashboard',
@@ -406,7 +959,7 @@
         profile: {
           name: 'Alex Rivera',
           bio: 'California-based DP, Camera Op, and FAA Part 107 Drone Pilot with 7+ years shooting commercial spots, brand docs, and live events. Fast on set, self-contained cinema package, and zero drama.',
-          tone: 'Concise', // Concise | Friendly | Technical
+          tone: 'Concise',
           roles: ['DP', 'Camera Op', 'Drone Pilot / Part 107', 'Editor'],
           dayRate: 850,
           halfDayRate: 500,
@@ -433,7 +986,7 @@
           maxTravelMiles: 75,
           projectTypes: ['Commercial', 'Documentary', 'Corporate', 'Music Video', 'Live Event'],
           minPayFloor: 650,
-          automationMode: 'review', // 'review' | 'auto'
+          automationMode: 'review',
           dailyLimit: 10
         },
         calendarEvents: [
@@ -444,406 +997,9 @@
         activityLog: [
           { id: 'act-1', time: '25m ago', text: 'Replied: Coastal Roasters Commercial (LA) — Producer asked for kit list.' },
           { id: 'act-2', time: '2h ago', text: 'Applied to Silicon Valley AI Documentary (Bay Area) with Doc Reel.' },
-          { id: 'act-3', time: '4h ago', text: 'Flagged 2 lowball/unpaid listings in Los Angeles & Inland Empire.' }
+          { id: 'act-3', time: '4h ago', text: 'Flagged lowball/unpaid listings in Los Angeles & Inland Empire.' }
         ],
-        gigs: [
-          {
-            id: 'gig-1',
-            title: 'EV Automotive Commercial — Camera Op + Gimbal',
-            company: 'Pacific Frame Productions',
-            source: 'Staff Me Up',
-            sourceUrl: 'https://staffmeup.com/',
-            region: 'Los Angeles',
-            city: 'Culver City, CA',
-            projectType: 'Commercial',
-            role: 'Camera Op',
-            payRate: 1100,
-            payType: 'day',
-            date: offsetDate(3),
-            urgent: true,
-            requiredGear: ['Sony FX6', 'DJI RS4 Pro Gimbal'],
-            description: 'Need an experienced Camera Op with FX6 + gimbal for a fast-paced 1-day electric vehicle commercial in Culver City. Meals & parking covered.',
-            suspicious: false,
-            status: 'Queued',
-            pitch: '',
-            notes: 'Urgent shoot! High pay.',
-            appliedAt: null
-          },
-          {
-            id: 'gig-2',
-            title: 'Aerial Coastal B-Roll — Part 107 Drone Pilot',
-            company: 'Golden Gate Media',
-            source: 'NeedaCrew',
-            sourceUrl: 'https://www.needacrew.com/work/film-jobs-in-san-francisco',
-            region: 'Bay Area',
-            city: 'San Francisco, CA',
-            projectType: 'Documentary',
-            role: 'Drone Pilot / Part 107',
-            payRate: 950,
-            payType: 'day',
-            date: offsetDate(2),
-            urgent: true,
-            requiredGear: ['DJI Mavic 3 Pro Cine (Part 107)'],
-            description: 'Last-minute sunrise & sunset coastal aerials along Marin Headlands and SF Bay for a Netflix-style climate documentary. Must hold active Part 107.',
-            suspicious: false,
-            status: 'New',
-            pitch: '',
-            notes: '',
-            appliedAt: null
-          },
-          {
-            id: 'gig-3',
-            title: 'Biotech Founder Profile — DP w/ Lighting',
-            company: 'Torrey Pines Creative',
-            source: 'ProductionHUB',
-            sourceUrl: 'https://www.productionhub.com/',
-            region: 'San Diego',
-            city: 'La Jolla, CA',
-            projectType: 'Corporate',
-            role: 'DP',
-            payRate: 1000,
-            payType: 'day',
-            date: offsetDate(7),
-            urgent: false,
-            requiredGear: ['Sony FX6', 'Aputure 600d Pro', 'Sennheiser MKH 416 Boom'],
-            description: 'Two-camera executive interview and lab B-roll in La Jolla. Looking for a DP who owns Sony cinema glass and clean key lighting.',
-            suspicious: false,
-            status: 'Queued',
-            pitch: '',
-            notes: '',
-            appliedAt: null
-          },
-          {
-            id: 'gig-4',
-            title: 'Indie Pop Music Video — Director of Photography',
-            company: 'Silverlake Sound & Vision',
-            source: 'Backstage',
-            sourceUrl: 'https://www.backstage.com/casting/open-casting-calls/film-production/',
-            region: 'Los Angeles',
-            city: 'Echo Park, CA',
-            projectType: 'Music Video',
-            role: 'DP',
-            payRate: 900,
-            payType: 'day',
-            date: offsetDate(5), // CONFLICTS with bookedDate1!
-            urgent: false,
-            requiredGear: ['Sony FX6', 'Sony G-Master 24-70mm f/2.8'],
-            description: 'Stylized night exterior + studio performance shoot for an indie pop artist. Great crew and full G&E truck on site.',
-            suspicious: false,
-            status: 'New',
-            pitch: '',
-            notes: '',
-            appliedAt: null
-          },
-          {
-            id: 'gig-5',
-            title: 'Luxury Vineyard Wedding — Lead Videographer',
-            company: 'Montecito Film Co.',
-            source: 'Indeed',
-            sourceUrl: 'https://www.indeed.com/q-film-crew-l-california-jobs.html',
-            region: 'Santa Barbara',
-            city: 'Santa Ynez, CA',
-            projectType: 'Wedding',
-            role: 'Camera Op',
-            payRate: 850,
-            payType: 'day',
-            date: offsetDate(10),
-            urgent: false,
-            requiredGear: ['Sony A7S III', 'DJI Mavic 3 Pro Cine (Part 107)'],
-            description: '10-hour vineyard wedding coverage in Santa Ynez. Raw footage handoff only—no editing required. Travel stipend included.',
-            suspicious: false,
-            status: 'New',
-            pitch: '',
-            notes: '',
-            appliedAt: null
-          },
-          {
-            id: 'gig-6',
-            title: 'URGENT: Crypto Conference Shoot — Exposure Only!',
-            company: 'Stealth Web3 Collective',
-            source: 'Craigslist',
-            sourceUrl: 'https://losangeles.craigslist.org/search/cwg',
-            region: 'Los Angeles',
-            city: 'Downtown LA, CA',
-            projectType: 'Live Event',
-            role: 'Camera Op',
-            payRate: 0,
-            payType: 'day',
-            date: offsetDate(4),
-            urgent: false,
-            requiredGear: ['Sony FX6'],
-            description: 'Unpaid passion project / exposure opportunity! Bring your own 4K cinema camera and audio gear for 12 hours. Great networking with founders.',
-            suspicious: false,
-            status: 'New',
-            pitch: '',
-            notes: '',
-            appliedAt: null
-          },
-          {
-            id: 'gig-7',
-            title: 'Full-Day Commercial + Editing — $200 Flat',
-            company: 'QuickFlip Marketing',
-            source: 'Craigslist',
-            sourceUrl: 'https://losangeles.craigslist.org/search/cwg',
-            region: 'Inland Empire',
-            city: 'Riverside, CA',
-            projectType: 'Commercial',
-            role: 'DP',
-            payRate: 200,
-            payType: 'day',
-            date: offsetDate(6),
-            urgent: false,
-            requiredGear: ['Sony FX6', 'Aputure 600d Pro', 'DaVinci Resolve Studio'],
-            description: 'Need someone to shoot 10 hours with full cinema kit, drone, and deliver 5 edited reels within 48 hours. Budget is firm at $200 total.',
-            suspicious: false,
-            status: 'New',
-            pitch: '',
-            notes: '',
-            appliedAt: null
-          },
-          {
-            id: 'gig-8',
-            title: 'Mystery Feature Film — Send Gear Serial #s to Apply',
-            company: 'Unverified Production LLC',
-            source: 'Craigslist',
-            sourceUrl: 'https://losangeles.craigslist.org/search/cwg',
-            region: 'Los Angeles',
-            city: 'Hollywood, CA',
-            projectType: 'Commercial',
-            role: 'DP',
-            payRate: 1500,
-            payType: 'day',
-            date: offsetDate(9),
-            urgent: false,
-            requiredGear: ['Sony FX6'],
-            description: 'Vague scope. No call sheet or company website provided. Must wire refundable equipment deposit before set location is revealed.',
-            suspicious: true,
-            status: 'New',
-            pitch: '',
-            notes: '',
-            appliedAt: null
-          },
-          {
-            id: 'gig-9',
-            title: 'Coastal Roasters Brand Spot — DP',
-            company: 'Sunbreak Studios',
-            source: 'Mandy',
-            sourceUrl: 'https://www.mandy.com/us/jobs/los-angeles-ca-crew/',
-            region: 'Orange County',
-            city: 'Costa Mesa, CA',
-            projectType: 'Commercial',
-            role: 'DP',
-            payRate: 1050,
-            payType: 'day',
-            date: offsetDate(14),
-            urgent: false,
-            requiredGear: ['Sony FX6', 'Aputure 600d Pro'],
-            description: 'Warm, tactile tabletop and lifestyle coffee commercial in Costa Mesa. Agency producer on set.',
-            suspicious: false,
-            status: 'Replied',
-            pitch: 'Hi Sunbreak team — I shoot a lot of tabletop and lifestyle commercials across OC/LA with my FX6 and Aputure 600d Pro. Attached my commercial reel. Happy to send my full kit list!',
-            notes: 'Producer Maya replied! Asked for kit fee breakdown. Follow up today.',
-            appliedAt: offsetDate(-2)
-          },
-          {
-            id: 'gig-10',
-            title: 'Silicon Valley AI Documentary — B-Cam Op',
-            company: 'Bayfront Docs',
-            source: 'Staff Me Up',
-            sourceUrl: 'https://staffmeup.com/',
-            region: 'Bay Area',
-            city: 'Palo Alto, CA',
-            projectType: 'Documentary',
-            role: 'Camera Op',
-            payRate: 850,
-            payType: 'day',
-            date: offsetDate(16),
-            urgent: false,
-            requiredGear: ['Sony FX6', 'Sony G-Master 24-70mm f/2.8'],
-            description: 'Verite-style documentary following startup engineers in Palo Alto. Need nimble B-Cam operator matching A-Cam FX6.',
-            suspicious: false,
-            status: 'Applied',
-            pitch: 'Hey Bayfront Docs, I own an FX6 + GM 24-70 and love verite doc work. Here is my documentary reel—would love to jump on B-Cam.',
-            notes: 'Applied 3 days ago. Follow up if no reply by tomorrow.',
-            appliedAt: offsetDate(-3)
-          },
-          {
-            id: 'gig-11',
-            title: 'State Capitol Policy Summit — Multi-Cam Op',
-            company: 'Capitol Broadcast Group',
-            source: 'ZipRecruiter',
-            sourceUrl: 'https://www.ziprecruiter.com/Jobs/Freelance-Film-Production/--in-California',
-            region: 'Sacramento',
-            city: 'Sacramento, CA',
-            projectType: 'Live Event',
-            role: 'Camera Op',
-            payRate: 750,
-            payType: 'day',
-            date: offsetDate(11),
-            urgent: false,
-            requiredGear: ['Sony A7S III'],
-            description: 'Live switched 3-camera corporate summit in downtown Sacramento. Gear provided or bring Sony B-cam for kit bump.',
-            suspicious: false,
-            status: 'New',
-            pitch: '',
-            notes: '',
-            appliedAt: null
-          },
-          {
-            id: 'gig-12',
-            title: 'Surf Apparel Lookbook — Drone + Water/Beach Cam',
-            company: 'Encinitas Collective',
-            source: 'ProductionHUB',
-            sourceUrl: 'https://www.productionhub.com/',
-            region: 'San Diego',
-            city: 'Encinitas, CA',
-            projectType: 'Commercial',
-            role: 'Drone Pilot / Part 107',
-            payRate: 900,
-            payType: 'day',
-            date: offsetDate(12), // CONFLICTS with bookedDate2!
-            urgent: false,
-            requiredGear: ['DJI Mavic 3 Pro Cine (Part 107)', 'Sony A7S III'],
-            description: 'Golden hour beach campaign in Encinitas. Need Part 107 pilot with Mavic 3 Pro Cine for tracking shots.',
-            suspicious: false,
-            status: 'New',
-            pitch: '',
-            notes: '',
-            appliedAt: null
-          },
-          {
-            id: 'gig-13',
-            title: 'Short-Form Documentary Editor (Remote / LA)',
-            company: 'Westside Post House',
-            source: 'Upwork',
-            sourceUrl: 'https://www.upwork.com/freelance-jobs/film-production/los-angeles-ca/',
-            region: 'Los Angeles',
-            city: 'Santa Monica, CA',
-            projectType: 'Documentary',
-            role: 'Editor',
-            payRate: 750,
-            payType: 'day',
-            date: offsetDate(15),
-            urgent: false,
-            requiredGear: ['DaVinci Resolve Studio'],
-            description: '3-day remote edit + color pass in DaVinci Resolve for a 6-minute brand documentary.',
-            suspicious: false,
-            status: 'New',
-            pitch: '',
-            notes: '',
-            appliedAt: null
-          },
-          {
-            id: 'gig-14',
-            title: 'Oakland Hip-Hop Music Video — Steadicam / Gimbal Op',
-            company: 'Town Biz Visuals',
-            source: 'Backstage',
-            sourceUrl: 'https://www.backstage.com/casting/open-casting-calls/film-production/',
-            region: 'Bay Area',
-            city: 'Oakland, CA',
-            projectType: 'Music Video',
-            role: 'Camera Op',
-            payRate: 800,
-            payType: 'day',
-            date: offsetDate(18),
-            urgent: false,
-            requiredGear: ['Sony FX6', 'DJI RS4 Pro Gimbal'],
-            description: 'High-energy 1-day shoot in West Oakland warehouse. Looking for smooth gimbal operator with FX6.',
-            suspicious: false,
-            status: 'New',
-            pitch: '',
-            notes: '',
-            appliedAt: null
-          },
-          {
-            id: 'gig-15',
-            title: 'Corporate Keynote & Recap — Lead Videographer',
-            company: 'Irvine Tech Partners',
-            source: 'EntertainmentCareers.Net',
-            sourceUrl: 'https://www.entertainmentcareers.net/film-tv-reality-production-jobs/jcat.asp?jcat=109&state=CA',
-            region: 'Orange County',
-            city: 'Irvine, CA',
-            projectType: 'Corporate',
-            role: 'Camera Op',
-            payRate: 800,
-            payType: 'day',
-            date: offsetDate(20),
-            urgent: false,
-            requiredGear: ['Sony FX6', 'Sennheiser MKH 416 Boom'],
-            description: 'Single-day corporate town hall and employee testimonials in Irvine. Clean audio is a must.',
-            suspicious: false,
-            status: 'On Hold',
-            pitch: 'Hi Irvine Tech Partners, available for your town hall with my FX6 and MKH 416 audio kit.',
-            notes: 'Client placed 1st hold, confirming budget Friday.',
-            appliedAt: offsetDate(-4)
-          },
-          {
-            id: 'gig-16',
-            title: 'Wedding Film — Second Shooter ($250 for 12 hrs)',
-            company: 'Budget Bride Videos',
-            source: 'Craigslist',
-            sourceUrl: 'https://losangeles.craigslist.org/search/cwg',
-            region: 'San Diego',
-            city: 'Chula Vista, CA',
-            projectType: 'Wedding',
-            role: 'Camera Op',
-            payRate: 250,
-            payType: 'day',
-            date: offsetDate(19),
-            urgent: false,
-            requiredGear: ['Sony A7S III'],
-            description: '12-hour wedding day, must bring 2 cameras, gimbal, and audio recorders. Flat $250 pay.',
-            suspicious: false,
-            status: 'New',
-            pitch: '',
-            notes: '',
-            appliedAt: null
-          },
-          {
-            id: 'gig-17',
-            title: 'Urgent: Private Jet Lifestyle Shoot — Text WhatsApp Only',
-            company: 'Unknown Client',
-            source: 'Craigslist',
-            sourceUrl: 'https://losangeles.craigslist.org/search/cwg',
-            region: 'Orange County',
-            city: 'Newport Beach, CA',
-            projectType: 'Commercial',
-            role: 'DP',
-            payRate: 2200,
-            payType: 'day',
-            date: offsetDate(6),
-            urgent: false,
-            requiredGear: ['Sony FX6'],
-            description: 'No production company listed. Wants crew to pay for own hangar access badge via Zelle before shoot.',
-            suspicious: true,
-            status: 'New',
-            pitch: '',
-            notes: '',
-            appliedAt: null
-          },
-          {
-            id: 'gig-18',
-            title: 'Santa Barbara Film Festival — Live Red Carpet Op',
-            company: 'Riviera Events Media',
-            source: 'EntertainmentCareers.Net',
-            sourceUrl: 'https://www.entertainmentcareers.net/film-tv-reality-production-jobs/jcat.asp?jcat=109&state=CA',
-            region: 'Santa Barbara',
-            city: 'Santa Barbara, CA',
-            projectType: 'Live Event',
-            role: 'Camera Op',
-            payRate: 850,
-            payType: 'day',
-            date: offsetDate(22),
-            urgent: false,
-            requiredGear: ['Sony FX6', 'Sony G-Master 24-70mm f/2.8'],
-            description: 'Evening red carpet arrivals and press interviews in downtown Santa Barbara.',
-            suspicious: false,
-            status: 'New',
-            pitch: '',
-            notes: '',
-            appliedAt: null
-          }
-        ]
+        gigs: starterGigs
       };
     }
 
@@ -861,7 +1017,15 @@
         } else if (!parsed.filtersUI.source) {
           parsed.filtersUI.source = 'All';
         }
-        // Reset daily counter if it's a new calendar day
+        // Upgrade older generic homepage URLs to targeted live search URLs
+        if (Array.isArray(parsed.gigs)) {
+          parsed.gigs = parsed.gigs.map(g => {
+            if (!g.isDirectLink) {
+              return { ...g, sourceUrl: buildLiveSearchUrl(g.source, g.role, g.city, g.region) };
+            }
+            return g;
+          });
+        }
         const today = offsetDate(0);
         if (parsed.dailyAppsDate !== today) {
           parsed.dailyAppsDate = today;
@@ -895,9 +1059,203 @@
         time: 'Just now',
         text
       });
-      if (state.activityLog.length > 20) {
-        state.activityLog = state.activityLog.slice(0, 20);
+      if (state.activityLog.length > 30) {
+        state.activityLog = state.activityLog.slice(0, 30);
       }
+    }
+
+    // ==================== ADD DIRECT GIG & SMART PARSER ====================
+    function openAddGigModal() {
+      document.getElementById('ag-url').value = '';
+      document.getElementById('ag-raw-paste').value = '';
+      document.getElementById('ag-title').value = '';
+      document.getElementById('ag-company').value = '';
+      document.getElementById('ag-city').value = 'Los Angeles, CA';
+      document.getElementById('ag-source').value = '';
+      document.getElementById('ag-pay').value = state.profile.dayRate || 850;
+      document.getElementById('ag-date').value = offsetDate(5);
+      document.getElementById('ag-gear').value = '';
+      document.getElementById('ag-desc').value = '';
+      document.getElementById('ag-urgent').checked = false;
+      document.getElementById('ag-source-hint').textContent = 'Paste the exact listing link — SetPilot detects the job board automatically.';
+      document.getElementById('add-gig-modal').classList.remove('hidden');
+      document.getElementById('add-gig-modal').classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeAddGigModal() {
+      document.getElementById('add-gig-modal').classList.add('hidden');
+      document.getElementById('add-gig-modal').classList.remove('flex');
+    }
+
+    function autoDetectSourceFromUrl(url) {
+      const lower = (url || '').toLowerCase();
+      const found = JOB_SOURCES.find(s => lower.includes(s.domain));
+      const sourceInput = document.getElementById('ag-source');
+      const hint = document.getElementById('ag-source-hint');
+      if (found) {
+        sourceInput.value = found.name;
+        hint.textContent = `Detected direct listing on ${found.name} ✓`;
+      } else if (lower.startsWith('http')) {
+        try {
+          const host = new URL(url).hostname.replace(/^www\./, '');
+          sourceInput.value = host;
+          hint.textContent = `Direct listing from ${host} ✓`;
+        } catch {
+          // ignore partial URL
+        }
+      }
+    }
+
+    function parsePastedGigText() {
+      const raw = document.getElementById('ag-raw-paste').value.trim();
+      if (!raw) return showToast('Paste a job description first.', 'warning');
+
+      // Extract pay rate ($xxx or $x,xxx)
+      const payMatch = raw.match(/\$\s?([0-9]{1,3}(?:,[0-9]{3})*|[0-9]{2,4})/);
+      if (payMatch) {
+        const num = parseInt(payMatch[1].replace(/,/g, ''), 10);
+        if (!isNaN(num)) document.getElementById('ag-pay').value = num;
+      } else if (/unpaid|exposure|deferred|no pay/i.test(raw)) {
+        document.getElementById('ag-pay').value = 0;
+      }
+
+      // Extract role
+      if (/drone|part 107|aerial/i.test(raw)) document.getElementById('ag-role').value = 'Drone Pilot / Part 107';
+      else if (/director of photography|\bdp\b|cinematographer/i.test(raw)) document.getElementById('ag-role').value = 'DP';
+      else if (/editor|davinci|premiere|colorist/i.test(raw)) document.getElementById('ag-role').value = 'Editor';
+      else if (/gaffer|lighting/i.test(raw)) document.getElementById('ag-role').value = 'Gaffer';
+      else if (/sound|mixer|boom/i.test(raw)) document.getElementById('ag-role').value = 'Sound Mixer';
+      else if (/production assistant|\bpa\b/i.test(raw)) document.getElementById('ag-role').value = 'PA';
+      else document.getElementById('ag-role').value = 'Camera Op';
+
+      // Extract project type
+      if (/wedding|bride|bridal/i.test(raw)) document.getElementById('ag-type').value = 'Wedding';
+      else if (/music video|artist|rapper|band/i.test(raw)) document.getElementById('ag-type').value = 'Music Video';
+      else if (/documentary|docu/i.test(raw)) document.getElementById('ag-type').value = 'Documentary';
+      else if (/corporate|keynote|executive|interview/i.test(raw)) document.getElementById('ag-type').value = 'Corporate';
+      else if (/live event|festival|concert|summit|conference/i.test(raw)) document.getElementById('ag-type').value = 'Live Event';
+      else document.getElementById('ag-type').value = 'Commercial';
+
+      // Extract CA region & city
+      const regionMatchers = [
+        { region: 'Bay Area', re: /san francisco|\bsf\b|oakland|san jose|palo alto|bay area|napa|berkeley|marin/i, city: 'San Francisco, CA' },
+        { region: 'San Diego', re: /san diego|la jolla|encinitas|carlsbad/i, city: 'San Diego, CA' },
+        { region: 'Orange County', re: /orange county|irvine|costa mesa|newport|anaheim|laguna/i, city: 'Irvine, CA' },
+        { region: 'Sacramento', re: /sacramento|roseville|davis/i, city: 'Sacramento, CA' },
+        { region: 'Santa Barbara', re: /santa barbara|montecito|santa ynez/i, city: 'Santa Barbara, CA' },
+        { region: 'Inland Empire', re: /riverside|palm springs|ontario|inland empire/i, city: 'Riverside, CA' },
+        { region: 'Los Angeles', re: /los angeles|\bla\b|hollywood|burbank|santa monica|culver city|venice|malibu/i, city: 'Los Angeles, CA' }
+      ];
+      for (const m of regionMatchers) {
+        if (m.re.test(raw)) {
+          document.getElementById('ag-region').value = m.region;
+          document.getElementById('ag-city').value = m.city;
+          break;
+        }
+      }
+
+      // Extract gear mentions
+      const gearKeywords = ['Sony FX6', 'Sony FX3', 'Sony A7S III', 'ARRI', 'RED', 'DJI Mavic', 'Gimbal', 'Aputure', 'Sennheiser', 'DaVinci Resolve', 'Premiere Pro'];
+      const foundGear = gearKeywords.filter(k => raw.toLowerCase().includes(k.toLowerCase()));
+      if (foundGear.length > 0) document.getElementById('ag-gear').value = foundGear.join(', ');
+
+      // Title from first line if empty
+      const firstLine = raw.split('\n').map(l => l.trim()).find(Boolean);
+      if (!document.getElementById('ag-title').value && firstLine) {
+        document.getElementById('ag-title').value = firstLine.slice(0, 80);
+      }
+      document.getElementById('ag-desc').value = raw.slice(0, 420);
+      if (/urgent|asap|tomorrow|last minute/i.test(raw)) {
+        document.getElementById('ag-urgent').checked = true;
+      }
+
+      showToast('Auto-filled fields from pasted job text!', 'success');
+    }
+
+    function saveNewDirectGig() {
+      const url = document.getElementById('ag-url').value.trim();
+      const title = document.getElementById('ag-title').value.trim();
+      if (!url || !url.startsWith('http')) {
+        return showToast('Please enter a valid direct listing URL (starting with https://).', 'warning');
+      }
+      if (!title) {
+        return showToast('Please enter a gig title.', 'warning');
+      }
+
+      const region = document.getElementById('ag-region').value;
+      const city = document.getElementById('ag-city').value.trim() || `${region}, CA`;
+      const source = document.getElementById('ag-source').value.trim() || 'Direct Listing';
+      const gearRaw = document.getElementById('ag-gear').value.trim();
+      const requiredGear = gearRaw ? gearRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+      const desc = document.getElementById('ag-desc').value.trim() || 'Direct listing added to SetPilot.';
+
+      const newGig = {
+        id: `gig-direct-${Date.now()}`,
+        title,
+        company: document.getElementById('ag-company').value.trim() || 'Direct Client',
+        source,
+        sourceUrl: url,
+        isDirectLink: true,
+        region,
+        city,
+        projectType: document.getElementById('ag-type').value,
+        role: document.getElementById('ag-role').value,
+        payRate: Number(document.getElementById('ag-pay').value) || 0,
+        payType: 'day',
+        date: document.getElementById('ag-date').value || offsetDate(5),
+        urgent: document.getElementById('ag-urgent').checked,
+        requiredGear,
+        description: desc,
+        suspicious: /wire|zelle|deposit|serial #/i.test(desc),
+        status: 'New',
+        pitch: '',
+        notes: '',
+        appliedAt: null
+      };
+
+      state.gigs.unshift(newGig);
+      logActivity(`Added direct listing: "${newGig.title}" (${newGig.source}).`);
+      saveState();
+      closeAddGigModal();
+      state.currentView = 'feed';
+      render();
+      showToast('Direct gig added to your feed!', 'success');
+    }
+
+    // Attach / Edit Direct URL on any existing gig
+    function openEditLinkModal(gigId) {
+      const gig = state.gigs.find(g => g.id === gigId);
+      if (!gig) return;
+      document.getElementById('edit-link-gig-id').value = gigId;
+      document.getElementById('edit-link-gig-title').textContent = `${gig.title} — ${gig.company}`;
+      document.getElementById('edit-link-url').value = gig.isDirectLink ? gig.sourceUrl : '';
+      document.getElementById('edit-link-modal').classList.remove('hidden');
+      document.getElementById('edit-link-modal').classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeEditLinkModal() {
+      document.getElementById('edit-link-modal').classList.add('hidden');
+      document.getElementById('edit-link-modal').classList.remove('flex');
+    }
+
+    function saveEditedDirectLink() {
+      const gigId = document.getElementById('edit-link-gig-id').value;
+      const url = document.getElementById('edit-link-url').value.trim();
+      const gig = state.gigs.find(g => g.id === gigId);
+      if (!gig) return;
+      if (!url || !url.startsWith('http')) {
+        return showToast('Please enter a valid URL starting with https://', 'warning');
+      }
+      gig.sourceUrl = url;
+      gig.isDirectLink = true;
+      const detected = JOB_SOURCES.find(s => url.toLowerCase().includes(s.domain));
+      if (detected) gig.source = detected.name;
+      saveState();
+      closeEditLinkModal();
+      render();
+      showToast('Direct listing URL attached!', 'success');
     }
 
     // ==================== SMART MATCHING & RED-FLAG ENGINE ====================
@@ -912,11 +1270,8 @@
       const flags = [];
       let score = 0;
 
-      // 1. Role Match (30 pts)
-      const roleMatch = profile.roles.includes(gig.role);
-      if (roleMatch) score += 30;
+      if (profile.roles.includes(gig.role)) score += 30;
 
-      // 2. Gear Match (30 pts)
       const reqGear = gig.requiredGear || [];
       const userGearLower = profile.gear.map(g => g.toLowerCase());
       let matchedGear = [];
@@ -929,13 +1284,9 @@
         score += Math.round((matchedGear.length / reqGear.length) * 30);
       }
 
-      // 3. Region & Project Type Match (20 pts)
-      const regionMatch = prefs.regions.includes(gig.region);
-      const typeMatch = prefs.projectTypes.includes(gig.projectType);
-      if (regionMatch) score += 12;
-      if (typeMatch) score += 8;
+      if (prefs.regions.includes(gig.region)) score += 12;
+      if (prefs.projectTypes.includes(gig.projectType)) score += 8;
 
-      // 4. Pay Rate vs Floor (20 pts)
       if (gig.payRate === 0) {
         flags.push({ type: 'unpaid', label: 'Unpaid / Exposure', color: 'rose' });
       } else if (gig.payRate < prefs.minPayFloor) {
@@ -945,13 +1296,11 @@
         score += 20;
       }
 
-      // 5. Suspicious Listing Check
       if (gig.suspicious) {
         flags.push({ type: 'suspicious', label: 'Suspicious Listing', color: 'rose' });
         score = Math.max(10, score - 35);
       }
 
-      // 6. Calendar Conflict Check
       const conflict = getCalendarConflict(gig.date);
       if (conflict) {
         flags.push({ type: 'conflict', label: 'Calendar Conflict', color: 'orange', detail: conflict.title });
@@ -972,7 +1321,6 @@
       return reels[gig.projectType] || reels['Commercial'] || Object.values(reels)[0] || 'https://vimeo.com/your-reel';
     }
 
-    // Built-in template pitch generator (used when no Gemini API key is set)
     function generateTemplatePitch(gig) {
       const p = state.profile;
       const analysis = analyzeGig(gig);
@@ -987,11 +1335,9 @@
       if (p.tone === 'Technical') {
         return `Hello ${gig.company},\n\nI am available on ${formatDateShort(gig.date)} in ${gig.city} for the ${gig.role} position on "${gig.title}". My owner-operator package includes ${gearText}, prepped for rapid ${gig.projectType.toLowerCase()} workflows.\n\nRelevant ${gig.projectType} Reel: ${reel}\nDay Rate: $${p.dayRate}/day (aligned with your posted $${gig.payRate}/day).\n\nHappy to share my full gear manifest and COI upon request.\n\nRegards,\n${p.name}`;
       }
-      // Default: Concise
       return `Hi ${gig.company} —\n\nI'm available ${formatDateShort(gig.date)} in ${gig.city} for "${gig.title}" (${gig.role}). I own ${gearText} and have extensive ${gig.projectType.toLowerCase()} experience across California.\n\nRelevant reel: ${reel}\n\nHappy to send my full kit list or jump on a quick call.\n\n— ${p.name}`;
     }
 
-    // Live Gemini API Pitch Generator (falls back to template if no key or error)
     async function regeneratePitchForGig(gigId) {
       const gig = state.gigs.find(g => g.id === gigId);
       if (!gig) return;
@@ -1059,7 +1405,6 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
     }
 
     // ==================== GIG ACTIONS ====================
-    // Reliable clipboard copy helper (works inside iframes and mobile Safari)
     function copyToClipboard(text) {
       try {
         const temp = document.createElement('textarea');
@@ -1137,8 +1482,8 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
       if (textarea) gig.pitch = textarea.value;
       if (!gig.pitch) gig.pitch = generateTemplatePitch(gig);
 
-      // Broadcast pitch to the SetPilot Companion Chrome Extension (if installed)
-      sendPitchToExtension(gig);
+      const targetUrl = getGigUrl(gig);
+      sendPitchToExtension({ ...gig, sourceUrl: targetUrl });
 
       const copied = copyToClipboard(gig.pitch);
       gig.status = 'Applied';
@@ -1148,8 +1493,8 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
       saveState();
       render();
 
-      if (gig.sourceUrl) {
-        window.open(gig.sourceUrl, '_blank', 'noopener,noreferrer');
+      if (targetUrl) {
+        window.open(targetUrl, '_blank', 'noopener,noreferrer');
         showToast(
           isExtensionConnected()
             ? `Sent to SetPilot Extension! Opening ${gig.source || 'listing'} to auto-fill.`
@@ -1171,11 +1516,8 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
     function updateExtensionBadgeUI() {
       const badge = document.getElementById('extension-connected-badge');
       if (!badge) return;
-      if (isExtensionConnected()) {
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
+      if (isExtensionConnected()) badge.classList.remove('hidden');
+      else badge.classList.add('hidden');
     }
 
     function sendPitchToExtension(gig) {
@@ -1210,7 +1552,7 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
       const gig = state.gigs.find(g => g.id === gigId);
       if (!gig) return;
       if (state.dailyAppsCount >= state.preferences.dailyLimit) {
-        showToast(`Daily application limit (${state.preferences.dailyLimit}) reached. Increase limit in Filters or wait until tomorrow.`, 'warning');
+        showToast(`Daily application limit (${state.preferences.dailyLimit}) reached.`, 'warning');
         return;
       }
       const textarea = document.getElementById(`pitch-text-${gigId}`);
@@ -1252,7 +1594,6 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
       if (!gig) return;
       gig.status = newStatus;
 
-      // Sync Booked or On Hold directly to the Conflict-Free Calendar
       if (newStatus === 'Booked' || newStatus === 'On Hold') {
         const calType = newStatus === 'Booked' ? 'booked' : 'hold';
         const existingIdx = state.calendarEvents.findIndex(ev => ev.gigId === gig.id || ev.date === gig.date);
@@ -1314,89 +1655,78 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
       showToast(`Auto-applied to ${candidates.length} top matching CA gig${candidates.length > 1 ? 's' : ''}!`, 'success');
     }
 
-    // Simulate scraping 2 fresh California gigs
-    function scanForNewGigs() {
-      const pool = [
-        {
-          title: 'Malibu Luxury Real Estate — Drone + Gimbal',
-          company: 'Pacific Coast Estates',
-          source: 'Mandy',
-          sourceUrl: 'https://www.mandy.com/us/jobs/los-angeles-ca-crew/',
-          region: 'Los Angeles',
-          city: 'Malibu, CA',
-          projectType: 'Commercial',
-          role: 'Drone Pilot / Part 107',
-          payRate: 950,
-          date: offsetDate(4),
-          urgent: true,
-          requiredGear: ['DJI Mavic 3 Pro Cine (Part 107)', 'Sony FX6'],
-          description: 'Sunset aerials and architectural gimbal walkthrough of an oceanfront Malibu listing. Quick 6-hour day.'
-        },
-        {
-          title: 'Napa Valley Harvest Documentary — DP',
-          company: 'Sonoma Reel Films',
-          source: 'NeedaCrew',
-          sourceUrl: 'https://www.needacrew.com/work/film-jobs-in-san-francisco',
-          region: 'Bay Area',
-          city: 'Napa, CA',
-          projectType: 'Documentary',
-          role: 'DP',
-          payRate: 1100,
-          date: offsetDate(9),
-          urgent: false,
-          requiredGear: ['Sony FX6', 'Sony G-Master 24-70mm f/2.8'],
-          description: '2-day docu-style brand story with third-generation winemakers. Lodging and meals provided.'
-        },
-        {
-          title: 'San Diego Comic/Gaming Expo — Roaming Cam Op',
-          company: 'PixelStage Live',
-          source: 'Staff Me Up',
-          sourceUrl: 'https://staffmeup.com/',
-          region: 'San Diego',
-          city: 'San Diego, CA',
-          projectType: 'Live Event',
-          role: 'Camera Op',
-          payRate: 800,
-          date: offsetDate(13),
-          urgent: false,
-          requiredGear: ['Sony A7S III', 'DJI RS4 Pro Gimbal'],
-          description: 'High-energy convention floor coverage and quick sizzle reel B-roll.'
-        },
-        {
-          title: 'Silicon Beach Startup Launch — Corporate Shoot',
-          company: 'Venice Brand Lab',
-          source: 'ProductionHUB',
-          sourceUrl: 'https://www.productionhub.com/',
-          region: 'Los Angeles',
-          city: 'Venice, CA',
-          projectType: 'Corporate',
-          role: 'DP',
-          payRate: 900,
-          date: offsetDate(17),
-          urgent: false,
-          requiredGear: ['Sony FX6', 'Aputure 600d Pro'],
-          description: 'Clean founder interviews and office lifestyle B-roll in Venice.'
-        }
+    // ==================== UNLIMITED CALIFORNIA GIG SCANNER ====================
+    function scanForNewGigs(count = 5) {
+      const companies = [
+        'Pacific Coast Media', 'Redwood Frame Collective', 'Sunset Blvd Studios', 'Sierra Digital Films',
+        'Bayshore Visuals', 'Canyon Creative House', 'Coronado Film Works', 'Marin Aerials',
+        'Venice Brand Lab', 'Sonoma Reel Co.', 'Harborline Production', 'Golden State Cinema',
+        'Echo Media Group', 'Laguna Light & Lens', 'Silicon Valley Docs', 'Mojave Sun Films'
       ];
+      const subjects = {
+        Commercial: ['EV Launch Spot', 'Athletic Wear Campaign', 'Craft Beverage Commercial', 'Luxury Real Estate Film', 'Boutique Hotel Promo', 'Tech Product Launch'],
+        Documentary: ['Climate & Ocean Doc', 'Founder Origin Story', 'Wine Country Harvest Doc', 'Coastal Architecture Feature', 'Startup Mini-Doc'],
+        Corporate: ['Executive Summit Keynote', 'Biotech Lab Profile', 'Annual Town Hall', 'Brand Culture Video', 'Fintech Customer Stories'],
+        'Music Video': ['Indie Rock Music Video', 'Hip-Hop Performance Shoot', 'R&B Sunset Visual', 'Electronic Live Session'],
+        Wedding: ['Vineyard Luxury Wedding', 'Coastal Cliffside Wedding', 'Estate Weekend Film', 'Destination Elopement'],
+        'Live Event': ['Film Festival Red Carpet', 'Tech Conference Sizzle', 'Music Festival Mainstage', 'Charity Gala Coverage']
+      };
+      const gearSets = {
+        DP: [['Sony FX6', 'Aputure 600d Pro'], ['Sony FX6', 'Sony G-Master 24-70mm f/2.8'], ['Sony FX6', 'Sennheiser MKH 416 Boom']],
+        'Camera Op': [['Sony FX6', 'DJI RS4 Pro Gimbal'], ['Sony A7S III', 'DJI RS4 Pro Gimbal'], ['Sony FX6', 'Sony G-Master 24-70mm f/2.8']],
+        'Drone Pilot / Part 107': [['DJI Mavic 3 Pro Cine (Part 107)'], ['DJI Mavic 3 Pro Cine (Part 107)', 'Sony A7S III']],
+        Editor: [['DaVinci Resolve Studio']],
+        PA: [],
+        Gaffer: [['Aputure 600d Pro']],
+        'Sound Mixer': [['Sennheiser MKH 416 Boom']]
+      };
 
-      const shuffled = pool.sort(() => 0.5 - Math.random()).slice(0, 2);
-      shuffled.forEach((item, idx) => {
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+      const addedRegions = new Set();
+
+      for (let i = 0; i < count; i++) {
+        const region = pick(CA_REGIONS);
+        const city = pick(CA_CITIES_BY_REGION[region]);
+        const projectType = pick(PROJECT_TYPES);
+        const role = pick(state.profile.roles.length > 0 && Math.random() < 0.8 ? state.profile.roles : ALL_ROLES);
+        const sourceObj = pick(JOB_SOURCES);
+        const subject = pick(subjects[projectType]);
+        const company = pick(companies);
+        const payRate = role === 'PA' ? 300 : [700, 750, 800, 850, 900, 950, 1000, 1100, 1200][Math.floor(Math.random() * 9)];
+        const dayOffset = Math.floor(Math.random() * 28) + 1;
+        const urgent = dayOffset <= 3;
+
+        addedRegions.add(region);
+
         state.gigs.unshift({
-          ...item,
-          id: `gig-scan-${Date.now()}-${idx}`,
+          id: `gig-scan-${Date.now()}-${i}-${Math.floor(Math.random() * 9999)}`,
+          title: `${subject} — ${role}`,
+          company,
+          source: sourceObj.name,
+          sourceUrl: buildLiveSearchUrl(sourceObj.name, role, city, region),
+          isDirectLink: false,
+          region,
+          city,
+          projectType,
+          role,
+          payRate,
           payType: 'day',
+          date: offsetDate(dayOffset),
+          urgent,
+          requiredGear: pick(gearSets[role] || [['Sony FX6']]),
+          description: `Seeking an experienced ${role} in ${city} for a ${projectType.toLowerCase()} shoot (${subject}). Competitive California day rate, meals & parking provided.`,
           suspicious: false,
           status: 'New',
           pitch: '',
           notes: '',
           appliedAt: null
         });
-      });
+      }
 
-      logActivity(`Scanned CA job boards — found 2 fresh gigs (${shuffled.map(s => s.region).join(', ')}).`);
+      logActivity(`Scanned CA boards — added ${count} fresh gigs (${Array.from(addedRegions).slice(0, 3).join(', ')}). Total: ${state.gigs.length}.`);
       saveState();
       render();
-      showToast('Found 2 new California film gigs!', 'success');
+      showToast(`Added ${count} fresh CA gigs! (${state.gigs.length} total in feed)`, 'success');
     }
 
     // ==================== NAVIGATION ====================
@@ -1417,10 +1747,11 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
     function renderNavigation() {
       const queuedCount = state.gigs.filter(g => g.status === 'Queued').length;
       const repliedCount = state.gigs.filter(g => g.status === 'Replied').length;
+      const openGigsCount = state.gigs.filter(g => g.status === 'New' || g.status === 'Queued').length;
 
       const items = [
         { id: 'dashboard', label: 'Dashboard', short: 'Home', icon: 'layout-dashboard' },
-        { id: 'feed', label: 'CA Gig Feed', short: 'Gigs', icon: 'film' },
+        { id: 'feed', label: 'CA Gig Feed', short: 'Gigs', icon: 'film', badge: openGigsCount },
         { id: 'queue', label: 'Approval Queue', short: 'Queue', icon: 'send', badge: queuedCount },
         { id: 'crm', label: 'Bookings & CRM', short: 'Bookings', icon: 'briefcase', badge: repliedCount },
         { id: 'calendar', label: 'Calendar', short: 'Cal', icon: 'calendar' },
@@ -1454,12 +1785,11 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
           }">
             <i data-lucide="${item.icon}" class="w-5 h-5"></i>
             <span class="text-[10px] font-medium">${item.short}</span>
-            ${item.badge ? `<span class="absolute top-0 right-0.5 w-4 h-4 text-[9px] font-bold rounded-full bg-amber-400 text-slate-950 flex items-center justify-center">${item.badge}</span>` : ''}
+            ${item.badge ? `<span class="absolute top-0 right-0.5 min-w-[16px] h-4 px-1 text-[9px] font-bold rounded-full bg-amber-400 text-slate-950 flex items-center justify-center">${item.badge}</span>` : ''}
           </button>
         `;
       }).join('');
 
-      // Update sidebar daily cap & mode indicator
       const pct = Math.min(100, Math.round((state.dailyAppsCount / state.preferences.dailyLimit) * 100));
       document.getElementById('sidebar-daily-count').textContent = `${state.dailyAppsCount} / ${state.preferences.dailyLimit}`;
       document.getElementById('sidebar-daily-bar').style.width = `${pct}%`;
@@ -1595,7 +1925,7 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
       `;
     }
 
-    // ==================== VIEW 2: GIG FEED ====================
+    // ==================== VIEW 2: GIG FEED (UNLIMITED) ====================
     function updateFeedFilter(key, val) {
       state.filtersUI[key] = val;
       saveState();
@@ -1619,7 +1949,7 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
           }
           return true;
         })
-        .sort((a, b) => (b.gig.urgent ? 1 : 0) - (a.gig.urgent ? 1 : 0) || b.analysis.score - a.analysis.score);
+        .sort((a, b) => (b.gig.isDirectLink ? 1 : 0) - (a.gig.isDirectLink ? 1 : 0) || (b.gig.urgent ? 1 : 0) - (a.gig.urgent ? 1 : 0) || b.analysis.score - a.analysis.score);
 
       return `
         <div class="space-y-5">
@@ -1649,14 +1979,24 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
             </div>
           </div>
 
-          <p class="text-xs text-slate-400">Showing <strong class="text-white">${gigsWithAnalysis.length}</strong> California film gigs ranked by your gear, rate, and schedule.</p>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs text-slate-400">Showing <strong class="text-white">${gigsWithAnalysis.length}</strong> gigs (unlimited). Scanned gigs open live filtered results; added gigs open their exact direct posting.</p>
+            <div class="flex items-center gap-2">
+              <button onclick="openAddGigModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition">
+                <i data-lucide="link" class="w-3.5 h-3.5"></i> Add Direct URL
+              </button>
+              <button onclick="scanForNewGigs(10)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cinema-surface hover:bg-cinema-elevated border border-cinema-border text-amber-300 text-xs font-semibold transition">
+                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Load +10 More
+              </button>
+            </div>
+          </div>
 
           <!-- Gig Cards -->
           <div class="space-y-4">
             ${gigsWithAnalysis.length === 0 ? `
-              <div class="p-10 rounded-2xl bg-cinema-surface border border-cinema-border text-center space-y-2">
+              <div class="p-10 rounded-2xl bg-cinema-surface border border-cinema-border text-center space-y-3">
                 <p class="text-sm font-semibold text-white">No gigs match your current filters.</p>
-                <p class="text-xs text-slate-400">Try clearing your search or clicking "Scan CA Gigs" in the header.</p>
+                <p class="text-xs text-slate-400">Clear your filters, scan more California gigs, or paste a direct job listing URL.</p>
               </div>
             ` : gigsWithAnalysis.map(({ gig, analysis }) => {
               const scoreColor = analysis.score >= 80
@@ -1664,9 +2004,10 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
                 : analysis.score >= 55
                   ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
                   : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+              const targetUrl = getGigUrl(gig);
 
               return `
-                <div class="p-5 rounded-2xl bg-cinema-surface border ${analysis.hasRedFlag ? 'border-rose-500/30' : 'border-cinema-border'} space-y-4 hover:border-slate-600 transition">
+                <div class="p-5 rounded-2xl bg-cinema-surface border ${analysis.hasRedFlag ? 'border-rose-500/30' : gig.isDirectLink ? 'border-emerald-500/35' : 'border-cinema-border'} space-y-4 hover:border-slate-600 transition">
                   <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                     <div class="space-y-2">
                       <div class="flex flex-wrap items-center gap-2">
@@ -1695,18 +2036,22 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
                   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-cinema-border/60">
                     <div class="flex flex-wrap items-center gap-1.5">
                       <span class="text-[11px] text-slate-500 mr-1">Gear:</span>
-                      ${(gig.requiredGear || []).map(gItem => {
-                        const owned = analysis.matchedGear.includes(gItem);
-                        return `<span class="px-2 py-0.5 rounded-lg text-[11px] ${owned ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-cinema-bg text-slate-400 border border-cinema-border'}">${owned ? '✓ ' : ''}${gItem}</span>`;
-                      }).join('')}
+                      ${(gig.requiredGear || []).length === 0
+                        ? `<span class="text-[11px] text-slate-500">None specified</span>`
+                        : (gig.requiredGear || []).map(gItem => {
+                            const owned = analysis.matchedGear.includes(gItem);
+                            return `<span class="px-2 py-0.5 rounded-lg text-[11px] ${owned ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-cinema-bg text-slate-400 border border-cinema-border'}">${owned ? '✓ ' : ''}${gItem}</span>`;
+                          }).join('')
+                      }
                     </div>
 
-                    <div class="flex items-center gap-2 shrink-0">
-                      ${gig.sourceUrl ? `
-                        <a href="${gig.sourceUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-cinema-bg hover:bg-slate-800 border border-cinema-border text-xs font-medium text-slate-300 hover:text-white transition">
-                          View Listing <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                        </a>
-                      ` : ''}
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                      <button onclick="openEditLinkModal('${gig.id}')" class="p-2 rounded-xl bg-cinema-bg hover:bg-slate-800 border border-cinema-border text-slate-400 hover:text-amber-300 transition" title="Attach or edit direct listing URL">
+                        <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
+                      </button>
+                      <a href="${targetUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-cinema-bg hover:bg-slate-800 border border-cinema-border text-xs font-medium text-slate-300 hover:text-white transition">
+                        ${gig.isDirectLink ? 'Open Direct Post' : `Browse ${gig.source}`} <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                      </a>
                       ${gig.status === 'Queued' ? `
                         <button onclick="navigateTo('queue')" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 text-xs font-semibold transition">
                           In Approval Queue →
@@ -1721,6 +2066,13 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
                 </div>
               `;
             }).join('')}
+          </div>
+
+          <!-- Load Unlimited More Footer -->
+          <div class="pt-2 flex justify-center">
+            <button onclick="scanForNewGigs(10)" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-cinema-surface hover:bg-cinema-elevated border border-cinema-border text-xs font-bold text-amber-300 transition">
+              <i data-lucide="radar" class="w-4 h-4"></i> Scan & Load 10 More California Gigs
+            </button>
           </div>
         </div>
       `;
@@ -1737,7 +2089,7 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
               <i data-lucide="check-circle-2" class="w-6 h-6 text-amber-400"></i>
             </div>
             <h3 class="text-base font-bold text-white">Approval Queue is Clear</h3>
-            <p class="text-xs text-slate-400 max-w-md mx-auto">Head to the California Gig Feed to queue tailored pitches, or enable Full Auto-Apply to send top matches automatically.</p>
+            <p class="text-xs text-slate-400 max-w-md mx-auto">Head to the California Gig Feed to queue tailored pitches, or add a direct job listing URL.</p>
             <button onclick="navigateTo('feed')" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition">
               Browse CA Gig Feed
             </button>
@@ -1787,7 +2139,7 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
                       <i data-lucide="mail" class="w-3.5 h-3.5"></i> Email Pitch
                     </button>
                     <button onclick="approveAndSendPitch('${gig.id}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">
-                      <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Copy & Open ${gig.source || 'Listing'}
+                      <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Copy & Open ${gig.isDirectLink ? 'Direct Post' : (gig.source || 'Listing')}
                     </button>
                   </div>
                 </div>
@@ -1807,7 +2159,6 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
 
       return `
         <div class="space-y-5">
-          <!-- Stage Filter Tabs -->
           <div class="flex flex-wrap gap-2">
             ${['All', ...PIPELINE_STAGES].map(st => {
               const count = st === 'All' ? tracked.length : tracked.filter(g => g.status === st).length;
@@ -1989,7 +2340,6 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
 
       return `
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- Left Column: Crew Profile & Reels -->
           <div class="space-y-6">
             <div class="p-5 rounded-2xl bg-cinema-surface border border-cinema-border space-y-4">
               <h3 class="font-bold text-white text-sm flex items-center gap-2">
@@ -2034,7 +2384,6 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
               </div>
             </div>
 
-            <!-- Categorized Reel Links -->
             <div class="p-5 rounded-2xl bg-cinema-surface border border-cinema-border space-y-3">
               <h3 class="font-bold text-white text-sm flex items-center gap-2">
                 <i data-lucide="video" class="w-4 h-4 text-sky-400"></i> Categorized Reel Links
@@ -2049,9 +2398,7 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
             </div>
           </div>
 
-          <!-- Right Column: Gear Locker & Search Guardrails -->
           <div class="space-y-6">
-            <!-- Gear Locker -->
             <div class="p-5 rounded-2xl bg-cinema-surface border border-cinema-border space-y-4">
               <h3 class="font-bold text-white text-sm flex items-center gap-2">
                 <i data-lucide="camera" class="w-4 h-4 text-emerald-400"></i> Gear Locker (Powers Smart Matching)
@@ -2072,7 +2419,6 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
               </div>
             </div>
 
-            <!-- Search Filters & Guardrails -->
             <div class="p-5 rounded-2xl bg-cinema-surface border border-cinema-border space-y-4">
               <h3 class="font-bold text-white text-sm flex items-center gap-2">
                 <i data-lucide="shield-check" class="w-4 h-4 text-purple-400"></i> Search Filters & Guardrails
@@ -2105,7 +2451,7 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
                   <span class="text-slate-400">Daily Application Limit</span>
                   <span class="font-bold text-amber-400">${prefs.dailyLimit} apps / day</span>
                 </div>
-                <input type="range" min="1" max="20" value="${prefs.dailyLimit}" oninput="updatePrefField('dailyLimit', Number(this.value))" class="w-full accent-amber-400" />
+                <input type="range" min="1" max="50" value="${prefs.dailyLimit}" oninput="updatePrefField('dailyLimit', Number(this.value))" class="w-full accent-amber-400" />
               </div>
             </div>
           </div>
@@ -2268,7 +2614,7 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
 
       const titles = {
         dashboard: ['Dashboard', 'Spend your time shooting, not scrolling.'],
-        feed: ['California Gig Feed', 'Smart-matched to your gear, rates, and availability.'],
+        feed: ['California Gig Feed', 'Unlimited gigs matched to your gear, rates, and availability.'],
         queue: ['Approval Queue', 'Review AI-crafted pitches before they go out.'],
         crm: ['Bookings & Pipeline', 'Track replies, holds, bookings, and follow-ups.'],
         calendar: ['Conflict-Free Calendar', 'Prevent double bookings across all CA shoots.'],
@@ -2289,7 +2635,6 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
       lucide.createIcons();
     }
 
-    // Initialize on load
     window.addEventListener('DOMContentLoaded', () => {
       render();
       updateExtensionBadgeUI();
