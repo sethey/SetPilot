@@ -1729,6 +1729,53 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
       showToast(`Added ${count} fresh CA gigs! (${state.gigs.length} total in feed)`, 'success');
     }
 
+    // ==================== GITHUB ACTIONS LIVE FEED SYNC (gigs.json) ====================
+    async function syncLiveFeedFromRepo(silent = false) {
+      try {
+        const res = await fetch(`./gigs.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) {
+          if (!silent) showToast('No live gigs.json feed found yet. Run the GitHub Action first.', 'warning');
+          return;
+        }
+        const data = await res.json();
+        const incoming = Array.isArray(data.gigs) ? data.gigs : [];
+
+        if (incoming.length === 0) {
+          if (!silent) showToast('gigs.json is connected! Add your RAPIDAPI_KEY secret & run the GitHub Action to populate live gigs.', 'info');
+          return;
+        }
+
+        const existingIds = new Set(state.gigs.map(g => g.id));
+        const existingUrls = new Set(state.gigs.filter(g => g.isDirectLink && g.sourceUrl).map(g => g.sourceUrl));
+        let added = 0;
+
+        for (const gig of incoming) {
+          if (!gig || !gig.id) continue;
+          if (existingIds.has(gig.id) || (gig.sourceUrl && existingUrls.has(gig.sourceUrl))) continue;
+          state.gigs.unshift({
+            ...gig,
+            isDirectLink: true,
+            status: 'New'
+          });
+          existingIds.add(gig.id);
+          added++;
+        }
+
+        state.lastLiveSync = data.updatedAt || new Date().toISOString();
+
+        if (added > 0) {
+          logActivity(`Auto-synced ${added} live direct California gig${added > 1 ? 's' : ''} from GitHub Actions.`);
+          saveState();
+          render();
+          showToast(`Synced ${added} new live direct CA gig${added > 1 ? 's' : ''}!`, 'success');
+        } else if (!silent) {
+          showToast('Live feed is already up to date.', 'info');
+        }
+      } catch (err) {
+        if (!silent) showToast('Could not reach gigs.json (works once hosted on GitHub Pages).', 'warning');
+      }
+    }
+
     // ==================== NAVIGATION ====================
     function navigateTo(view) {
       state.currentView = view;
@@ -1980,8 +2027,11 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <p class="text-xs text-slate-400">Showing <strong class="text-white">${gigsWithAnalysis.length}</strong> gigs (unlimited). Scanned gigs open live filtered results; added gigs open their exact direct posting.</p>
-            <div class="flex items-center gap-2">
+            <p class="text-xs text-slate-400">Showing <strong class="text-white">${gigsWithAnalysis.length}</strong> gigs (unlimited). ${state.lastLiveSync ? `Auto-feed synced.` : 'Live direct listings sync automatically from gigs.json.'}</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="syncLiveFeedFromRepo(false)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs font-semibold transition" title="Pull latest direct listings from GitHub Actions gigs.json">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sync Live Feed
+              </button>
               <button onclick="openAddGigModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition">
                 <i data-lucide="link" class="w-3.5 h-3.5"></i> Add Direct URL
               </button>
@@ -2638,6 +2688,7 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
     window.addEventListener('DOMContentLoaded', () => {
       render();
       updateExtensionBadgeUI();
+      syncLiveFeedFromRepo(true);
     });
   </script>
 </body>
