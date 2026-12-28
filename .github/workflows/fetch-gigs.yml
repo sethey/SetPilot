@@ -1,0 +1,47 @@
+name: SetPilot — Fetch California Film Gigs
+
+on:
+schedule:
+# Runs automatically every 6 hours (UTC)
+- cron: '0 */6 * * *'
+
+Allows you to click "Run workflow" manually in the GitHub Actions tab
+
+workflow_dispatch:
+
+permissions:
+contents: write
+
+jobs:
+fetch-gigs:
+runs-on: ubuntu-latest
+
+steps:
+  - name: Checkout repository
+    uses: actions/checkout@v4
+
+  - name: Setup Node.js 20
+    uses: actions/setup-node@v4
+    with:
+      node-version: '20'
+
+  - name: Fetch live California film & video gigs
+    env:
+      # Add RAPIDAPI_KEY (JSearch free tier) in Repo Settings -> Secrets -> Actions
+      RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
+      # Optional fallback: Adzuna free API keys
+      ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+      ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+    run: node scripts/fetch-gigs.mjs
+
+  - name: Commit updated gigs.json if changed
+    run: |
+      git config user.name "SetPilot Auto-Fetcher"
+      git config user.email "actions@github.com"
+      git add gigs.json
+      if git diff --staged --quiet; then
+        echo "No new gigs to commit."
+      else
+        git commit -m "Auto-update California film gigs ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+        git push
+      fi
