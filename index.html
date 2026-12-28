@@ -238,6 +238,7 @@
           <div>
             <label class="block text-xs text-slate-400 mb-1">Role</label>
             <select id="ag-role" class="w-full bg-cinema-bg border border-cinema-border rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+              <option value="Videographer">Videographer</option>
               <option value="DP">DP</option>
               <option value="Camera Op">Camera Op</option>
               <option value="Drone Pilot / Part 107">Drone Pilot / Part 107</option>
@@ -488,6 +489,7 @@
     ];
 
     const ALL_ROLES = [
+      'Videographer',
       'DP',
       'Camera Op',
       'Drone Pilot / Part 107',
@@ -618,7 +620,7 @@
           name: 'Alex Rivera',
           bio: 'California-based DP, Camera Op, and FAA Part 107 Drone Pilot with 7+ years shooting commercial spots, brand docs, and live events. Fast on set, self-contained cinema package, and zero drama.',
           tone: 'Concise',
-          roles: ['DP', 'Camera Op', 'Drone Pilot / Part 107', 'Editor'],
+          roles: ['Videographer', 'DP', 'Camera Op', 'Drone Pilot / Part 107', 'Editor'],
           dayRate: 850,
           halfDayRate: 500,
           reels: {
@@ -1394,14 +1396,14 @@ Return ONLY the plain-text email/message body, no subject line or markdown.`;
         const data = await res.json();
         const incoming = Array.isArray(data.gigs) ? data.gigs : [];
 
-        if (incoming.length === 0) {
-          if (!silent) showToast('gigs.json is connected! Add your RAPIDAPI_KEY secret & run the GitHub Action to populate live gigs.', 'info');
-          return;
-        }
-
-        // Keep ONLY real direct-link gigs (purge any leftover non-direct entries)
+        // Keep ONLY real direct-link gigs and prune untouched live gigs that were filtered out of gigs.json
+        const incomingIds = new Set(incoming.map(g => g?.id).filter(Boolean));
         const beforePrune = state.gigs.length;
-        state.gigs = state.gigs.filter(g => g && g.isDirectLink === true && g.sourceUrl);
+        state.gigs = state.gigs.filter(g => {
+          if (!g || g.isDirectLink !== true || !g.sourceUrl) return false;
+          if (g.id.startsWith('gig-live-') && g.status === 'New' && !incomingIds.has(g.id)) return false;
+          return true;
+        });
         const prunedDemo = beforePrune - state.gigs.length;
 
         const existingIds = new Set(state.gigs.map(g => g.id));
